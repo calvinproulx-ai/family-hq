@@ -1,0 +1,27 @@
+# Family HQ
+
+Our family's home page: what's for dinner tonight, the next prep session, shared task lists, quick links, and doors to the meal planner and the nanny tracker.
+
+- Live page: https://calvinproulx-ai.github.io/family-hq/
+- Meal planning: https://calvinproulx-ai.github.io/family-meals/
+- Nanny tracker: https://calvinproulx-ai.github.io/lily-teddy-planner/
+
+## What's in this repository
+
+- `index.html`: the whole page
+- `config.js`: the addresses the page uses, the cards it shows and its version number
+- `CLAUDE.md`: the working notes for whoever changes the page, person or AI assistant (`AGENTS.md` points to it)
+
+There is nothing to build. The page runs on GitHub Pages from the `main` branch.
+
+## Where things are saved
+
+Tasks and quick links are saved to the "Family meals" Google Sheet, in tabs named **Tasks** and **Links**, through the same Google Apps Script web app the meals site uses. That script lives in the meals repository (`apps-script/Code.gs`). Mom or Dad, once chosen at the top, is remembered on that phone and shared with the meals site.
+
+## On each phone
+
+Nothing to set up. Open the page and tap Mom or Dad. Tip: add it to your home screen.
+
+## Privacy
+
+This repository is public and the page has no password, the same as the meals site and the nanny tracker. Anyone who has the page's address can see and change the tasks and links, so keep private details out of them.
