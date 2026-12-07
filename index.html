@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family HQ</title>
+<meta name="theme-color" content="#FBF5E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#191410" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232F5137'/><g fill='none' stroke='%23FFF9EF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M13 31L32 14l19 17'/><path d='M18 28v21h28V28'/><path d='M28 49V38h8v11'/></g></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same warm cookbook look as the meals site: cream paper, terracotta and deep green. --season shifts with the time of year. */
+:root{
+  --paper:#FBF5E8; --card:#FFFCF4; --panel:#F3E9D4; --line:#E2D3B7; --ink:#2A2018; --muted:#6B5D4D;
+  --terra:#A94627; --terra-soft:#F5E1D3; --green:#2F5137; --green-soft:#DFE8D6; --gold:#C9912B; --beet:#8E2F4A;
+  --on:#FFF9EF; --on-gold:#2A2018; --berry:#A8263A;
+  --season:var(--terra);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .16 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --radius:14px; --gap:16px;
+  --serif:"Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+:root[data-season="holiday"]{--season:#9B2C3E}
+:root[data-season="winter"]{--season:#2E6266}
+:root[data-season="spring"]{--season:#55782B}
+:root[data-season="summer"]{--season:#96580B}
+:root[data-season="autumn"]{--season:#7B4A21}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#191410; --card:#2B231C; --panel:#221B16; --line:#43372C; --ink:#F3E9D8; --muted:#B5A692;
+    --terra:#E38D68; --terra-soft:#3B271D; --green:#9CC495; --green-soft:#26331F; --gold:#E5B95C; --beet:#EB93AE;
+    --on:#191410; --on-gold:#191410; --berry:#E2616F;
+    color-scheme: dark;
+  }
+  :root[data-season="holiday"]{--season:#EE9AA6}
+  :root[data-season="winter"]{--season:#8CC5C4}
+  :root[data-season="spring"]{--season:#B2CF80}
+  :root[data-season="summer"]{--season:#EDB25C}
+  :root[data-season="autumn"]{--season:#D9A878}
+}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--paper);background-image:var(--grain);color:var(--ink);font:16px/1.5 var(--sans);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0}
+h1{font-size:2.3rem;line-height:1.05;letter-spacing:-.015em}
+h2{font-size:1.35rem;line-height:1.2}
+h2::after{content:"";display:block;width:34px;height:2px;border-radius:2px;background:var(--season);margin-top:7px}
+h3{font:600 .76rem/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--terra);margin:22px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+h3 .n{color:var(--muted);font-weight:500;letter-spacing:.02em;text-transform:none}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+[hidden]{display:none!important}
+
+.sprite{position:absolute}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+symbol .t{fill:currentColor;fill-opacity:.17}
+symbol .d{stroke-width:2.1}
+
+header.top{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
+.kicker{grid-column:1/-1;font:600 .74rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--season);margin:0 0 6px}
+.who,.pick{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.who button,.pick button{border:0;background:none;padding:6px 16px;border-radius:999px}
+.pick button{padding:4px 12px;font-size:.875rem}
+.who button[aria-pressed="true"],.pick button[aria-pressed="true"]{background:var(--terra);color:var(--on)}
+.status{font-size:.8rem;margin:8px 0 0;color:var(--muted)}
+.status.bad{color:var(--beet)}
+
+.orn{display:flex;align-items:center;gap:10px;margin:8px 0 14px;color:var(--season)}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:var(--line)}
+.orn svg{width:96px;height:40px;flex:none;overflow:visible}
+symbol .lf path:first-child{fill:var(--green)}
+symbol .lf.gld path:first-child{fill:var(--gold)}
+symbol .rib{fill:none;stroke:var(--paper);stroke-width:.9;stroke-linecap:round;opacity:.75}
+symbol .bry{fill:var(--berry);stroke:var(--paper);stroke-width:.8}
+symbol .spk{fill:var(--gold)}
+symbol .rind{fill:var(--gold)}
+symbol .pulp{fill:var(--paper);opacity:.55}
+symbol .seg{fill:none;stroke:var(--gold);stroke-width:1.1;stroke-linecap:round}
+symbol .pod{fill:var(--green-soft);stroke:var(--green);stroke-width:1.4;stroke-linejoin:round}
+symbol .pea{fill:var(--season)}
+symbol .vine{fill:none;stroke:var(--green);stroke-width:1.4;stroke-linecap:round}
+symbol .tom{fill:var(--terra)}
+symbol .cal{fill:none;stroke:var(--green);stroke-width:1.9;stroke-linecap:round}
+symbol .pmk{fill:var(--terra);stroke:var(--paper);stroke-width:.9}
+symbol .stem{fill:none;stroke:var(--season);stroke-width:2.2;stroke-linecap:round}
+
+.block{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:var(--gap)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.stamp{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--terra-soft);color:var(--terra)}
+.stamp.green{background:var(--green-soft);color:var(--green)}
+.kick{font:600 .74rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--terra)}
+.kick.green{color:var(--green)}
+
+/* Today at a glance */
+.glance{display:flex;flex-direction:column;gap:10px}
+.g-row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;text-decoration:none}
+.g-row .main{font-family:var(--serif);font-size:1.08rem;line-height:1.3;margin-top:1px}
+.g-row .sub{font-size:.875rem;color:var(--muted)}
+.g-row .go{margin-left:auto;color:var(--muted);flex:none}
+.g-row .txt{min-width:0}
+
+/* the big doors to the other sites */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:var(--gap)}
+.door{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-decoration:none;min-height:128px}
+.door .stamp{width:44px;height:44px}
+.door .stamp .ic{width:25px;height:25px}
+.door .ttl{font-family:var(--serif);font-size:1.2rem;line-height:1.2}
+.door .txt{font-size:.875rem;color:var(--muted);line-height:1.35}
+
+/* forms */
+.add{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:6px}
+.add label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:3px;flex:1 1 104px;min-width:0}
+.add label.wide{flex:1 1 100%}
+.add input,.add select{width:100%;min-width:0;height:40px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.primary{background:var(--terra);color:var(--on);border:0;border-radius:999px;padding:8px 16px;height:40px;white-space:nowrap}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+.ghost.danger{color:var(--beet);border-color:var(--beet)}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* tasks */
+.check{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.check > input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--green);flex:none}
+.check .body{flex:1;min-width:0}
+/* the task's title is a button: tap it to edit. (Not named .t: the icon sprite uses that for its tint.) */
+.tt{display:block;width:100%;text-align:left;border:0;background:none;padding:0;overflow-wrap:anywhere}
+.check.done .tt{text-decoration:line-through;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:3px;font-size:.8rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.75rem;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:0 9px;white-space:nowrap}
+.pill.mom{border-color:var(--terra);color:var(--terra)}
+.pill.dad{border-color:var(--green);color:var(--green)}
+.due.over{color:var(--beet);font-weight:600}
+.due.today{color:var(--ink);font-weight:600}
+.empty{padding:10px 0 2px;margin:0}
+details.done-box{margin-top:16px;font-size:.95rem}
+details.done-box summary{color:var(--muted);cursor:pointer}
+
+/* quick links */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px 6px 10px;text-decoration:none;max-width:100%;min-width:0}
+.chip .ic{width:18px;height:18px;color:var(--terra)}
+.chip .lbl{font-weight:500;overflow-wrap:anywhere}
+.chip .dom{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
+.chip-wrap{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.x{border:1px solid var(--beet);color:var(--beet);background:var(--card);border-radius:999px;padding:3px 10px;font-size:.8rem;white-space:nowrap}
+
+.foot{font-size:.8rem;color:var(--muted);margin:22px 2px 0}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:var(--ink);color:var(--paper);
+  padding:8px 14px;border-radius:999px;font-size:.875rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1}
+@media (max-width:520px){ h1{font-size:2rem} .block{padding:16px 14px} }
+@media (max-width:350px){ h1{font-size:1.7rem} .who button{padding:6px 12px} }
+@media print{ body{background-image:none} .who,.pick,.add,.row-actions,.orn,#edit-links{display:none} }
+</style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-meals" viewBox="0 0 24 24"><path class="t" d="M5 11.500h14V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 13.700H3.200M19 13.700h1.800"/><path d="M4 11.500c.7-2.400 3.900-4 8-4s7.300 1.600 8 4z"/><path d="M12 7.500V5.800"/><circle cx="12" cy="4.900" r=".9"/></symbol>
+  <symbol id="i-prep" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><path class="t" d="M13.500 9.700H5.300c-1.500 0-2.700.6-3.300 1.600 2.100 2 5.100 3.200 8.800 3.200h2.700z"/><path d="M13.500 9.700h6.700a1.600 1.600 0 0 1 0 3.200h-6.700"/></g></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><rect class="t" x="4" y="4" width="16" height="16" rx="3.500"/><path d="M8.300 12.300l2.600 2.600 4.900-5.400"/></symbol>
+  <symbol id="i-nanny" viewBox="0 0 24 24"><circle cx="6.600" cy="7.200" r="2.500"/><circle cx="17.400" cy="7.200" r="2.500"/><circle class="t" cx="12" cy="13" r="7"/><path class="d" d="M9.400 11.600h.01M14.600 11.600h.01"/><path d="M10.300 15.200c.9 1 2.500 1 3.400 0"/><path class="d" d="M12 13.700h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.500 13.500a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.200 1.200"/><path d="M13.500 10.500a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.200-1.200"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path class="t" d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.9z"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol>
+  <!-- seasonal ornaments -->
+  <symbol id="s-holiday" viewBox="0 0 72 30">
+    <g class="lf" transform="translate(33 17) rotate(194)"><path d="M0 0Q2.500-1 3.500-4.500 6.500-2.200 9.500-4.800 11.500-2.200 15-3.800 16.500-1.500 21 0 16.500 1.500 15 3.800 11.500 2.200 9.500 4.800 6.500 2.200 3.500 4.500 2.500 1 0 0Z"/><path class="rib" d="M2 0h16"/></g>
+    <g class="lf" transform="translate(39 17) rotate(-14)"><path d="M0 0Q2.500-1 3.500-4.500 6.500-2.200 9.500-4.800 11.500-2.200 15-3.800 16.500-1.500 21 0 16.500 1.500 15 3.800 11.500 2.200 9.500 4.800 6.500 2.200 3.500 4.500 2.500 1 0 0Z"/><path class="rib" d="M2 0h16"/></g>
+    <circle class="bry" cx="36" cy="13.200" r="2.900"/><circle class="bry" cx="33" cy="18.200" r="2.700"/><circle class="bry" cx="38.800" cy="18.400" r="2.700"/>
+    <path class="spk" d="M5 9l.9 2.300L8.200 12l-2.300.8L5 15l-.9-2.200L1.800 12l2.300-.7zM67 15l.8 1.900 1.900.7-1.900.7-.8 1.900-.7-1.900-1.900-.7 1.900-.7z"/>
+  </symbol>
+  <symbol id="s-winter" viewBox="0 0 72 30">
+    <g class="lf" transform="translate(27 16) rotate(188)"><path d="M0 0Q8-5.500 17 0 8 5.500 0 0Z"/><path class="rib" d="M2 0h12"/></g>
+    <g class="lf" transform="translate(45 16) rotate(-8)"><path d="M0 0Q8-5.500 17 0 8 5.500 0 0Z"/><path class="rib" d="M2 0h12"/></g>
+    <circle class="rind" cx="36" cy="15" r="9"/><circle class="pulp" cx="36" cy="15" r="7"/>
+    <path class="seg" d="M36 8.500v13M29.500 15h13M31.400 10.400l9.200 9.200M40.600 10.400l-9.200 9.200"/>
+    <path class="spk" d="M5 9l.9 2.300L8.200 12l-2.300.8L5 15l-.9-2.200L1.800 12l2.300-.7zM67 15l.8 1.900 1.900.7-1.900.7-.8 1.900-.7-1.900-1.900-.7 1.900-.7z"/>
+  </symbol>
+  <symbol id="s-spring" viewBox="0 0 72 30">
+    <path class="pod" d="M19 15Q36 3.500 53 15 36 26.500 19 15Z"/>
+    <circle class="pea" cx="27.500" cy="15" r="2.700"/><circle class="pea" cx="33.200" cy="15" r="3.100"/><circle class="pea" cx="39.200" cy="15" r="3.100"/><circle class="pea" cx="44.800" cy="15" r="2.700"/>
+    <path class="vine" d="M53 15c2.500-2.800 5-2.800 6.200-.6 1 1.900-.6 3.400-2 2.700M19 15c-2.300 1.500-4.500 1.200-6-.4"/>
+    <g class="lf" transform="translate(13 14.600) rotate(215)"><path d="M0 0Q4-3.500 9 0 4 3.500 0 0Z"/></g>
+    <path class="spk" d="M5.500 20.500l.7 1.800 1.800.6-1.800.6-.7 1.800-.6-1.800-1.800-.6 1.800-.6zM66 6l.8 1.900 1.900.7-1.900.7-.8 1.900-.7-1.900-1.900-.7 1.900-.7z"/>
+  </symbol>
+  <symbol id="s-summer" viewBox="0 0 72 30">
+    <g class="lf" transform="translate(28 18) rotate(196)"><path d="M0 0Q7-7 16 0 7 7 0 0Z"/><path class="rib" d="M2 0h11"/></g>
+    <g class="lf" transform="translate(44 18) rotate(-16)"><path d="M0 0Q7-7 16 0 7 7 0 0Z"/><path class="rib" d="M2 0h11"/></g>
+    <path class="tom" d="M36 8.600c5.200 0 8.800 3.300 8.800 8s-3.800 8-8.800 8-8.800-3.300-8.800-8 3.600-8 8.800-8z"/>
+    <path class="cal" d="M36 9.400l-4.200-1.600M36 9.400l4.200-1.600M36 9.400l-2.200-3.600M36 9.400l2.200-3.600M36 9.400V4.800"/>
+    <path class="spk" d="M5 9l.9 2.300L8.200 12l-2.300.8L5 15l-.9-2.200L1.800 12l2.300-.7zM67 15l.8 1.900 1.900.7-1.900.7-.8 1.900-.7-1.900-1.900-.7 1.900-.7z"/>
+  </symbol>
+  <symbol id="s-autumn" viewBox="0 0 72 30">
+    <g class="lf gld" transform="translate(26 19) rotate(200)"><path d="M0 0Q7-6 16 0 7 6 0 0Z"/><path class="rib" d="M2 0h11"/></g>
+    <g class="lf gld" transform="translate(46 19) rotate(-20)"><path d="M0 0Q7-6 16 0 7 6 0 0Z"/><path class="rib" d="M2 0h11"/></g>
+    <ellipse class="pmk" cx="30.200" cy="17.500" rx="5" ry="6.600"/><ellipse class="pmk" cx="41.800" cy="17.500" rx="5" ry="6.600"/><ellipse class="pmk" cx="36" cy="17.500" rx="5.200" ry="7.200"/>
+    <path class="stem" d="M36 10.300c0-2.600 1.200-4.300 3.200-5"/>
+    <path class="spk" d="M5 9l.9 2.300L8.200 12l-2.300.8L5 15l-.9-2.200L1.800 12l2.300-.7zM67 15l.8 1.900 1.900.7-1.900.7-.8 1.900-.7-1.900-1.900-.7 1.900-.7z"/>
+  </symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <p class="kicker" id="kicker">Today</p>
+    <h1>Family HQ</h1>
+    <div class="who" role="group" aria-label="Who is using this page">
+      <button data-person="Mom" aria-pressed="false">Mom</button>
+      <button data-person="Dad" aria-pressed="false">Dad</button>
+    </div>
+  </header>
+  <p class="status" id="sync-status"></p>
+  <div class="orn" aria-hidden="true"><svg viewBox="0 0 72 30"><use id="orn-use" href="#s-autumn"/></svg></div>
+
+  <section class="block" aria-labelledby="glance-h">
+    <div class="sec-head"><h2 id="glance-h">Today at a glance</h2></div>
+    <div class="glance" id="glance"></div>
+  </section>
+
+  <nav class="cards" id="doors" aria-label="Family sites"></nav>
+
+  <section class="block" id="tasks" aria-labelledby="tasks-h">
+    <div class="sec-head">
+      <h2 id="tasks-h">Tasks</h2>
+      <div class="pick" role="group" aria-label="Whose tasks to show">
+        <button data-filter="all" aria-pressed="true">Everyone</button>
+        <button data-filter="mine" aria-pressed="false">Mine</button>
+      </div>
+    </div>
+    <form class="add" id="add-task" autocomplete="off">
+      <label class="wide">What needs doing?<input id="t-title" type="text" maxlength="200" required enterkeyhint="done"></label>
+      <label>List<input id="t-list" type="text" maxlength="40" list="list-names" required></label>
+      <label>Who<select id="t-owner"><option>Either</option><option>Mom</option><option>Dad</option></select></label>
+      <label>Due (optional)<input id="t-due" type="date"></label>
+      <button class="primary" type="submit">Add task</button>
+    </form>
+    <datalist id="list-names"></datalist>
+    <div id="task-lists"></div>
+    <details class="done-box" id="done-box" hidden><summary id="done-sum">Done lately</summary><div id="done-list"></div></details>
+  </section>
+
+  <section class="block" id="links" aria-labelledby="links-h">
+    <div class="sec-head">
+      <h2 id="links-h">Quick links</h2>
+      <button class="ghost small" id="edit-links" type="button" aria-pressed="false">Edit</button>
+    </div>
+    <p class="muted small" id="links-empty" hidden>No links yet. Tap Edit to add the pages you both open often, such as school, calendars and ordering sites.</p>
+    <div class="chips" id="link-list"></div>
+    <form class="add" id="add-link" autocomplete="off" hidden style="margin-top:14px">
+      <label>Name<input id="l-label" type="text" maxlength="40" required></label>
+      <label class="wide">Address<input id="l-url" type="text" inputmode="url" maxlength="300" placeholder="https://" required autocapitalize="off" spellcheck="false"></label>
+      <button class="primary" type="submit">Add link</button>
+    </form>
+  </section>
+
+  <p class="foot">Tasks and links are saved to the family Google Sheet, so both phones show the same lists. There is no password: anyone who has this page’s address can see and change what is here, so keep private details out. <span id="hq-version"></span></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const C = window.HQ_CONFIG || {};
+  const API = String(C.api || '').trim();                       // the Apps Script web app shared with the meals site
+  const MEALS = String(C.meals || '').replace(/\/*$/, '/');     // the meals site; its week.json feeds "Today at a glance"
+  const connected = () => /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API);
+  const OWNERS = ['Either', 'Mom', 'Dad'];
+  const DONE_DAYS = 14;                                         // how long a finished task stays under "Done lately"
+
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const NS = 'http://www.w3.org/2000/svg';
+  const icon = (name) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#i-' + (document.getElementById('i-' + name) ? name : 'star')); s.append(u); return s; };
+  const stamp = (name, cls) => { const s = el('span', 'stamp' + (cls ? ' ' + cls : '')); s.append(icon(name)); return s; };
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+
+  let S = store.get('hq:state', {tasks: [], links: [], ticks: []});   // tasks, links and prep check-offs (last copy from the Sheet)
+  let W = null;                                                       // this week's meal plan, read from the meals site
+  // Mom or Dad. Kept under the meals site's key, so choosing on either site sets both (they share one address)
+  let person = store.get('fm:person', '');
+  let filter = store.get('hq:filter', 'all');
+  let editing = null;      // id of the task whose edit form is open
+  let editLinks = false;
+
+  // ---------- small helpers ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const today = () => iso(new Date());
+  const nice = (s) => new Date(s + 'T12:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+  const isDone = (t) => t.done === true || String(t.done).toUpperCase() === 'TRUE';
+  const newId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 20);
+  const shortMeal = (m) => String(m || '').split(' · ')[0];
+  const mine = (t) => !person || t.owner === person || t.owner === 'Either';
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  function setStatus(msg, bad) { const s = $('#sync-status'); s.textContent = msg; s.classList.toggle('bad', !!bad); }
+  // true while someone is typing or has an edit form open, so a background refresh doesn't wipe it
+  const typing = () => { const a = document.activeElement; return editing !== null || (!!a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox'); };
+
+  // the look follows the time of year, the same way the meals site does
+  function setSeason(d) {
+    const m = d.getMonth();
+    const s = m === 11 ? 'holiday' : m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn';
+    document.documentElement.dataset.season = s;
+    $('#orn-use').setAttribute('href', '#s-' + s);
+    $('#kicker').textContent = d.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
+  }
+
+  // ---------- sync with the Google Sheet ----------
+  const keep = (j) => ({tasks: Array.isArray(j.tasks) ? j.tasks : [], links: Array.isArray(j.links) ? j.links : [], ticks: Array.isArray(j.ticks) ? j.ticks : []});
+  const synced = () => setStatus('Synced ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}));
+  let pulls = 0;
+  async function pull() {
+    if (!connected()) { setStatus('Not connected to the Google Sheet (check config.js). Nothing can be saved.', true); return; }
+    const mineNo = ++pulls;
+    try {
+      const j = await fetch(API + '?hq=1', {cache: 'no-store'}).then((r) => r.json());
+      if (!j.ok || !j.hq) throw new Error(j.error || 'old_script');
+      if (mineNo !== pulls) return;                 // a newer answer is on its way
+      S = keep(j); store.set('hq:state', S); synced();
+      if (!typing()) render();
+    } catch (e) {
+      setStatus(e.message === 'old_script'
+        ? 'The Google script needs its newest version before tasks and links can be saved.'
+        : 'Couldn’t reach the Google Sheet. Showing the last saved copy.', true);
+    }
+  }
+  async function push(body) {
+    ++pulls;                                        // anything already on its way back is now out of date
+    try {
+      if (!connected()) throw new Error('not_connected');
+      const j = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)}).then((r) => r.json());
+      if (!j.ok || !j.hq) throw new Error(j.error || 'old_script');
+      S = keep(j); store.set('hq:state', S); synced();
+      if (!typing()) render();
+      return true;
+    } catch (e) {
+      toast(e.message === 'full' ? 'The list is full. Delete some finished items first.' : 'Not saved. Check your connection and try again.');
+      pull();
+      return false;
+    }
+  }
+  // show the change at once, then send it
+  function saveTask(t) {
+    S.tasks = S.tasks.filter((x) => x.id !== t.id).concat([t]); render();
+    return push({action: 'task', op: 'save', id: t.id, list: t.list, title: t.title, owner: t.owner, due: t.due || '', done: isDone(t)});
+  }
+  function deleteTask(id) { S.tasks = S.tasks.filter((x) => x.id !== id); render(); return push({action: 'task', op: 'delete', id}); }
+
+  // ---------- Today at a glance ----------
+  function gRow(href, iconName, cls, label, main, sub) {
+    const a = el('a', 'g-row'); a.href = href;
+    const txt = el('div', 'txt'); txt.append(el('div', 'kick' + (cls ? ' ' + cls : ''), label), el('div', 'main', main));
+    if (sub) txt.append(el('div', 'sub', sub));
+    const go = el('span', 'go'); go.append(icon('go'));
+    a.append(stamp(iconName, cls), txt, go); return a;
+  }
+  function renderGlance() {
+    const box = $('#glance'); box.replaceChildren();
+    const d = today();
+    // dinner and dessert
+    if (W && W.days.some((x) => x[0] === d)) {
+      const dinner = W.plan.find((r) => r.date === d && r.slot === 'Dinner' && r.who === 'Family');
+      const dessert = W.plan.find((r) => r.date === d && r.slot === 'Dessert' && r.who === 'Family');
+      box.append(gRow(MEALS + '#today', 'meals', '', 'Dinner tonight', dinner ? shortMeal(dinner.meal) : 'Nothing planned', dessert ? 'Dessert: ' + shortMeal(dessert.meal) : ''));
+    } else {
+      box.append(gRow(MEALS, 'meals', '', 'Dinner tonight', W ? 'This week’s plan isn’t posted yet' : 'Open the meal plan', W ? 'The site still shows the ' + W.title.replace(/^W/, 'w') : ''));
+    }
+    // the next prep session, with how much of it is checked off
+    if (W) {
+      const sessions = [];
+      W.prep.forEach((p) => { let s = sessions.find((x) => x.name === p.session && x.date === p.date); if (!s) sessions.push(s = {name: p.session, date: p.date, ids: []}); s.ids.push(p.id); });
+      const next = sessions.filter((s) => s.date >= d).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+      if (next) {
+        const list = 'prep:' + W.week_start;
+        const done = S.ticks.filter((t) => t.list === list && next.ids.includes(String(t.item)) && isDone(t)).length;
+        box.append(gRow(MEALS + '#prep', 'prep', '', next.date === d ? 'Prep today' : 'Next prep', next.name,
+          nice(next.date) + ' · ' + plural(next.ids.length, 'task', 'tasks') + (done ? ', ' + done + ' done' : '')));
+      }
+    }
+    // tasks
+    const open = S.tasks.filter((t) => !isDone(t) && mine(t));
+    const due = open.filter((t) => t.due === d).length, over = open.filter((t) => t.due && t.due < d).length;
+    const bits = [];
+    if (over) bits.push(over + ' overdue');
+    bits.push(plural(open.length, 'open task', 'open tasks') + (person ? ' for you' : ' in all'));
+    box.append(gRow('#tasks', 'tasks', 'green', person ? 'Tasks for ' + person : 'Tasks', due ? due + ' due today' : 'Nothing due today', bits.join(' · ')));
+  }
+
+  // ---------- the doors to the other sites ----------
+  function renderDoors() {
+    const box = $('#doors'); box.replaceChildren();
+    (Array.isArray(C.cards) ? C.cards : []).forEach((c) => {
+      if (!/^https:\/\//.test(String(c.url))) return;
+      const a = el('a', 'door'); a.href = c.url;
+      a.append(stamp(c.icon || 'star'), el('div', 'ttl', c.title || ''), el('div', 'txt', c.text || ''));
+      box.append(a);
+    });
+    box.hidden = !box.children.length;
+  }
+
+  // ---------- tasks ----------
+  function ownerPill(o) { return el('span', 'pill' + (o === 'Mom' ? ' mom' : o === 'Dad' ? ' dad' : ''), o); }
+  function ownerSelect(value) { const s = el('select'); OWNERS.forEach((o) => { const op = el('option', null, o); op.selected = o === value; s.append(op); }); return s; }
+  function taskRow(t) {
+    const done = isDone(t), d = today();
+    const row = el('div', 'check' + (done ? ' done' : ''));
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = done; cb.setAttribute('aria-label', (done ? 'Reopen: ' : 'Done: ') + t.title);
+    cb.addEventListener('change', () => { editing = null; saveTask(Object.assign({}, t, {done: cb.checked})); });
+    const body = el('div', 'body');
+    if (editing === t.id) { body.append(editForm(t)); row.append(cb, body); return row; }
+    const title = el('button', 'tt', t.title); title.type = 'button'; title.title = 'Tap to change';
+    title.addEventListener('click', () => { editing = t.id; render(); const i = document.querySelector('#edit-title'); if (i) i.focus(); });
+    const meta = el('div', 'meta'); meta.append(ownerPill(t.owner));
+    if (done) meta.append(el('span', null, 'Done' + (t.done_at ? ' ' + nice(String(t.done_at).slice(0, 10)) : '')));
+    else if (t.due) meta.append(el('span', 'due' + (t.due < d ? ' over' : t.due === d ? ' today' : ''), t.due < d ? 'Overdue · ' + nice(t.due) : t.due === d ? 'Due today' : 'Due ' + nice(t.due)));
+    body.append(title, meta); row.append(cb, body); return row;
+  }
+  function editForm(t) {
+    const f = el('form', 'add'); f.autocomplete = 'off';
+    const mk = (label, input, wide) => { const l = el('label', wide ? 'wide' : null, label); l.append(input); return l; };
+    const title = el('input'); title.type = 'text'; title.maxLength = 200; title.required = true; title.value = t.title; title.id = 'edit-title';
+    const list = el('input'); list.type = 'text'; list.maxLength = 40; list.required = true; list.value = t.list; list.setAttribute('list', 'list-names');
+    const owner = ownerSelect(t.owner);
+    const due = el('input'); due.type = 'date'; due.value = t.due || '';
+    const acts = el('div', 'row-actions'); acts.style.flex = '1 1 100%';
+    const save = el('button', 'primary', 'Save'); save.type = 'submit';
+    const cancel = el('button', 'ghost', 'Cancel'); cancel.type = 'button'; cancel.addEventListener('click', () => { editing = null; render(); });
+    // deleting takes two taps, so a slip of the thumb can't remove a task
+    const del = el('button', 'ghost danger', 'Delete'); del.type = 'button';
+    del.addEventListener('click', () => {
+      if (del.dataset.armed) { editing = null; deleteTask(t.id); return; }
+      del.dataset.armed = '1'; del.textContent = 'Tap again to delete';
+      setTimeout(() => { delete del.dataset.armed; del.textContent = 'Delete'; }, 4000);
+    });
+    acts.append(save, cancel, del);
+    f.append(mk('Task', title, true), mk('List', list), mk('Who', owner), mk('Due (optional)', due), acts);
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const next = Object.assign({}, t, {title: title.value.trim(), list: list.value.trim(), owner: owner.value, due: due.value});
+      if (!next.title || !next.list) return;
+      editing = null; saveTask(next);
+    });
+    return f;
+  }
+  function renderTasks() {
+    document.querySelectorAll('.pick button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.filter === filter ? 'true' : 'false'));
+    const d = today();
+    const show = (t) => filter !== 'mine' || mine(t);
+    const open = S.tasks.filter((t) => !isDone(t) && show(t));
+    const box = $('#task-lists'); box.replaceChildren();
+    // lists in A–Z order; inside a list, overdue and soonest first, then tasks with no date in the order they were added
+    const rank = (t) => (t.due || '9999-99-99') + '|' + String(t.created || '');
+    const names = [...new Set(open.map((t) => String(t.list)))].sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}));
+    names.forEach((name) => {
+      const rows = open.filter((t) => String(t.list) === name).sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
+      const h = el('h3', null, name); h.append(el('span', 'n', String(rows.length))); box.append(h);
+      rows.forEach((t) => box.append(taskRow(t)));
+    });
+    if (!open.length) box.append(el('p', 'muted empty', S.tasks.some((t) => !isDone(t)) ? 'Nothing open for ' + person + '. Tap Everyone to see the rest.' : 'No open tasks. Add the first one above.'));
+    // finished tasks stay visible for two weeks, newest first, so a wrong tap can be undone
+    const cut = new Date(); cut.setDate(cut.getDate() - DONE_DAYS); const from = iso(cut);
+    const done = S.tasks.filter((t) => isDone(t) && show(t) && String(t.done_at || d).slice(0, 10) >= from)
+      .sort((a, b) => (String(a.done_at) < String(b.done_at) ? 1 : -1));
+    $('#done-box').hidden = !done.length;
+    $('#done-sum').textContent = 'Done lately (' + done.length + ')';
+    $('#done-list').replaceChildren(...done.map(taskRow));
+    // names already in use, plus a few to start from, are offered when picking a list
+    const all = [...new Set(S.tasks.map((t) => String(t.list)).concat(['House', 'Errands', 'Kids']))].sort((a, b) => a.localeCompare(b));
+    $('#list-names').replaceChildren(...all.map((n) => { const o = el('option'); o.value = n; return o; }));
+  }
+
+  // ---------- quick links ----------
+  function cleanUrl(raw) {
+    let u = String(raw || '').trim(); if (!u) return '';
+    if (/^http:\/\//i.test(u)) u = 'https://' + u.slice(7); else if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+    try { const p = new URL(u); return p.protocol === 'https:' && p.hostname.includes('.') && u.length <= 300 && !/[\s"'<>\\]/.test(u) ? u : ''; } catch { return ''; }
+  }
+  function renderLinks() {
+    const box = $('#link-list'); box.replaceChildren();
+    const links = S.links.filter((l) => /^https:\/\//.test(String(l.url))).sort((a, b) => String(a.label).localeCompare(String(b.label), undefined, {sensitivity: 'base'}));
+    links.forEach((l) => {
+      const a = el('a', 'chip'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      let host = ''; try { host = new URL(l.url).hostname.replace(/^www\./, ''); } catch {}
+      a.append(icon('link'), el('span', 'lbl', String(l.label)), el('span', 'dom', host));      // the site's name is shown so a link can't hide where it goes
+      if (!editLinks) { box.append(a); return; }
+      const wrap = el('span', 'chip-wrap'); const x = el('button', 'x', 'Remove'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + l.label);
+      x.addEventListener('click', () => { S.links = S.links.filter((k) => k.id !== l.id); render(); push({action: 'link', op: 'delete', id: l.id}); });
+      wrap.append(a, x); box.append(wrap);
+    });
+    $('#links-empty').hidden = links.length > 0 || editLinks;
+    $('#add-link').hidden = !editLinks;
+    const b = $('#edit-links'); b.textContent = editLinks ? 'Done' : 'Edit'; b.setAttribute('aria-pressed', editLinks ? 'true' : 'false');
+  }
+
+  function render() {
+    document.querySelectorAll('.who button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.person === person ? 'true' : 'false'));
+    renderGlance(); renderTasks(); renderLinks();
+  }
+
+  // ---------- wiring ----------
+  document.querySelectorAll('.who button').forEach((b) => b.addEventListener('click', () => {
+    person = b.dataset.person; store.set('fm:person', person);
+    if (!$('#t-title').value) $('#t-owner').value = person;
+    render();
+  }));
+  document.querySelectorAll('.pick button').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.filter === 'mine' && !person) { toast('Choose Mom or Dad at the top first.'); return; }
+    filter = b.dataset.filter; store.set('hq:filter', filter); render();
+  }));
+  $('#add-task').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('#t-title').value.trim(), list = $('#t-list').value.trim();
+    if (!title || !list) return;
+    store.set('hq:list', list);
+    saveTask({id: newId(), list, title, owner: $('#t-owner').value, due: $('#t-due').value, done: false, created: new Date().toISOString()});
+    $('#t-title').value = ''; $('#t-due').value = ''; $('#t-title').focus();
+  });
+  $('#edit-links').addEventListener('click', () => { editLinks = !editLinks; renderLinks(); if (editLinks) $('#l-label').focus(); });
+  $('#add-link').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const label = $('#l-label').value.trim(), url = cleanUrl($('#l-url').value);
+    if (!label) return;
+    if (!url) { toast('That address doesn’t look right. It should start with https://'); return; }
+    const l = {id: newId(), label, url};
+    S.links = S.links.concat([l]); $('#l-label').value = ''; $('#l-url').value = ''; render();
+    push({action: 'link', op: 'save', id: l.id, label, url});
+  });
+
+  function refresh() { if (document.visibilityState === 'visible') { setSeason(new Date()); pull(); } }
+  document.addEventListener('visibilitychange', refresh);
+  setInterval(() => { if (!typing()) refresh(); }, 30000);
+
+  // ---------- start ----------
+  if (filter === 'mine' && !person) filter = 'all';
+  $('#t-list').value = store.get('hq:list', 'House');
+  if (person) $('#t-owner').value = person;
+  setSeason(new Date());
+  if (C.version) $('#hq-version').textContent = 'Version ' + C.version + '.';
+  renderDoors(); render(); pull();
+  if (MEALS !== '/') fetch(MEALS + 'data/week.json', {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).then((w) => { if (w && Array.isArray(w.plan) && Array.isArray(w.prep)) { W = w; renderGlance(); } }).catch(() => {});
+})();
+</script>
+</body>
+</html>
