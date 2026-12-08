@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family HQ</title>
-<meta name="theme-color" content="#FBF6EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A1724" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2310263D'/><circle cx='32' cy='32' r='17' fill='none' stroke='%23B98A2B' stroke-width='2'/><path fill='%23E9C873' d='M32 6l5 21 21 5-21 5-5 21-5-21-21-5 21-5z'/></svg>">
+<meta name="theme-color" content="#FFF6E0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07221E" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><clipPath id='c'><rect width='64' height='64' rx='14'/></clipPath></defs><g clip-path='url(%23c)'><rect width='64' height='64' fill='%234FC3E0'/><circle cx='44' cy='24' r='11' fill='%23FFC94A'/><path fill='%2334C9C3' d='M0 38q8-6 16 0t16 0 16 0 16 0v26H0z'/><path fill='%23FDEFC8' d='M0 52q8-6 16 0t16 0 16 0 16 0v12H0z'/><path fill='%231F8A54' d='M20 30q-12-8-20-2q12-2 20 2zM20 30q2-14 14-14q-10 4-14 14zM20 30q-4-12-14-14q8 6 14 14z'/><path d='M20 30q-2 12 0 24' fill='none' stroke='%239C6B3C' stroke-width='4' stroke-linecap='round'/></g></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* St. Augustine by the sea: navy, gold and teal, coquina stone, a sunrise over the bay. One look all year. */
+/* An island beach: turquoise water, palm greens and warm sand, with coral and a mango sun for accents. One look all year. */
 :root{
-  --paper:#FBF6EA; --card:#FFFDF6; --line:#E4D7B8; --ink:#14263A; --muted:#566473;
-  --navy:#10263D; --navy2:#1C3B59; --gold:#B98A2B; --gold2:#E9C873; --teal:#1B7780; --teal2:#63BDB6; --bad:#A3323F;
-  --on:#FFF8E6; --track:rgba(16,38,61,.12);
-  --season:var(--teal); --terra:var(--teal); --beet:var(--bad);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26'%3E%3Cpath d='M0 13q15-9 30 0t30 0 30 0 30 0' fill='none' stroke='%231B7780' stroke-opacity='.08' stroke-width='2'/%3E%3C/svg%3E");
+  --paper:#FFF6E0; --card:#FFFEF8; --line:#EADFBE; --ink:#16342B; --muted:#55695F;
+  --panel1:#0E7C7B; --panel2:#177E55; --accent:#0E7C7B; --green:#17754F; --title:#0B5B4B;
+  --aqua:#2CC4C1; --aqua2:#9BE7DC; --leaf:#3FA860; --sun:#FFC94A; --coral:#C8432D; --coral2:#FF8A6E; --sky:#4FB3D9;
+  --beach1:#FDEFC8; --beach2:#F3D592; --frame:#FFFFFF; --bad:#B3372B;
+  --on:#FFFFFF; --track:rgba(14,124,123,.14); --shade:rgba(11,91,75,.16);
+  --season:var(--leaf); --terra:var(--accent); --beet:var(--bad);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26'%3E%3Cpath d='M0 13q15-9 30 0t30 0 30 0 30 0' fill='none' stroke='%232CC4C1' stroke-opacity='.11' stroke-width='2'/%3E%3C/svg%3E");
   --radius:16px; --gap:16px;
   --serif:"Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -25,8 +27,9 @@
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --paper:#0A1724; --card:#13293F; --line:#2B4763; --ink:#F3EBD6; --muted:#A9B5C1;
-    --navy:#0D2034; --gold:#D9B45A; --teal:#62C0BA; --bad:#F08C97; --track:rgba(255,248,230,.14);
+    --paper:#07221E; --card:#0F352E; --line:#215248; --ink:#F4F1DC; --muted:#A8C4B8;
+    --panel1:#0B5553; --panel2:#0F5A3D; --accent:#6FDCD3; --green:#86DDA0; --title:#F4F1DC; --coral:#FF9D85;
+    --beach1:#17463D; --beach2:#103830; --frame:#1B4A40; --bad:#FF9D85; --track:rgba(255,255,255,.14); --shade:rgba(0,0,0,.35);
     color-scheme: dark;
   }
 }
@@ -75,65 +78,69 @@ symbol .d{stroke-width:2.1}
 .foot{font-size:.8rem;color:var(--muted);margin:22px 2px 0}
 @media (max-width:520px){ h1{font-size:2rem} .block{padding:16px 14px} }
 
-/* ---------- the header: a sunrise over the bay, framed like a ship's medallion ---------- */
-.hero{position:relative;margin:4px 5px 0;border:2px solid var(--gold);border-radius:22px;overflow:hidden;background:var(--navy);box-shadow:0 0 0 3px var(--navy),0 0 0 4.5px var(--gold2),0 12px 26px rgba(16,38,61,.28)}
-.scene{display:block;width:100%;height:clamp(150px,42vw,250px)}
-.plate{position:relative;padding:11px 16px 15px;text-align:center;border-top:2px solid var(--gold);background:linear-gradient(var(--navy2),var(--navy))}
-.plate::before{content:"";position:absolute;left:8px;right:8px;top:4px;bottom:6px;border:1px solid rgba(233,200,115,.38);border-radius:0 0 14px 14px;pointer-events:none}
-.kicker{font:600 .72rem/1.2 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);margin:0 0 4px}
-.kicker::before,.kicker::after{content:"\25C6";font-size:.5rem;vertical-align:middle;margin:0 9px;opacity:.8}
-h1{color:var(--on);font-size:2.5rem;letter-spacing:.012em}
-h1 span{background:linear-gradient(180deg,#F8E3A6,#C8993A);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* ---------- the header: a postcard from the beach ---------- */
+.hero{position:relative;margin:4px 3px 0;border:4px solid var(--frame);border-radius:24px;overflow:hidden;background:var(--beach1);box-shadow:0 0 0 1px var(--line),0 10px 24px var(--shade)}
+.scene{display:block;width:100%;height:clamp(150px,42vw,290px)}
+.plate{position:relative;padding:6px 16px 16px;text-align:center;background:linear-gradient(var(--beach1),var(--beach2))}
+.kicker{font:600 .72rem/1.2 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--title);margin:0 0 4px}
+.kicker::before,.kicker::after{content:"\2022";color:var(--coral);margin:0 9px}
+h1{color:var(--title);font-size:2.5rem;letter-spacing:.012em}
+h1 span{color:var(--coral)}
 .status{text-align:center;margin:12px 0 0}
 .rays{transform-origin:226px 112px;animation:turn 90s linear infinite}
 .boat{animation:bob 5s ease-in-out infinite}
-.palm{transform-origin:0 50px;animation:sway 7s ease-in-out infinite}
+.palm{transform-origin:40px 130px;animation:sway 7s ease-in-out infinite}
+.palm2{transform-origin:84px 124px;animation:sway 9s ease-in-out infinite reverse}
 .w1{animation:roll 16s linear infinite}
 .w2{animation:roll 11s linear infinite reverse}
 .w3{animation:roll 8s linear infinite}
+.shore{fill:var(--beach1)}
+.dusk{fill:#06201C;opacity:0}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(1.6px) rotate(1.5deg)}}
-@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(2deg)}}
+@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.6deg)}}
 @keyframes roll{to{transform:translateX(-360px)}}
 
-/* the compass between the header and the day */
+/* the flower between the header and the day */
 .orn{display:flex;align-items:center;gap:12px;margin:10px 6px 12px}
-.orn::before,.orn::after{content:"";flex:1;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 7px,transparent 7px 11px);opacity:.55}
-.orn svg{width:46px;height:46px;flex:none;animation:settle 2.4s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes settle{0%{transform:rotate(-75deg)}55%{transform:rotate(14deg)}80%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
-.c-a{fill:var(--gold)} .c-b{fill:var(--gold2)} .c-r{fill:none;stroke:var(--gold);stroke-width:1.4} .c-n{fill:var(--navy2)}
+.orn::before,.orn::after{content:"";flex:1;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 4q6-5 12 0t12 0' fill='none' stroke='%232CC4C1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x center;opacity:.75}
+.orn svg{width:48px;height:48px;flex:none;animation:bloom 1.4s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes bloom{0%{transform:scale(.3) rotate(-70deg);opacity:0}100%{transform:none;opacity:1}}
+.f-p{fill:var(--coral2);stroke:var(--coral);stroke-width:.6;stroke-opacity:.45} .f-c{fill:var(--coral)} .f-l{fill:var(--leaf)} .f-v{fill:none;stroke:var(--green);stroke-width:.8;stroke-linecap:round;opacity:.6} .f-s{fill:none;stroke:var(--sun);stroke-width:1.6;stroke-linecap:round} .f-d{fill:var(--sun)}
 
-/* Today at a glance: a navy panel with gold trim */
-.block{background:var(--navy);color:var(--on);border:1.5px solid var(--gold);border-radius:var(--radius);padding:18px;margin-bottom:var(--gap);box-shadow:inset 0 0 0 3px var(--navy),inset 0 0 0 4px rgba(233,200,115,.4)}
+/* Today at a glance: a lagoon panel, turquoise into palm green */
+.block{background:linear-gradient(135deg,var(--panel1),var(--panel2));color:var(--on);border-radius:var(--radius);padding:18px;margin-bottom:var(--gap);box-shadow:0 8px 18px var(--shade)}
 .sec-head{margin-bottom:12px}
-.block h2{color:var(--gold2)}
-.block h2::after{background:var(--teal2)}
-.g-row{color:var(--ink);border-color:var(--gold2)}
-.kick{font:600 .74rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
-.stamp{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold2);box-shadow:0 0 0 2px var(--gold)}
+.block h2{color:var(--on)}
+.block h2::after{background:var(--sun);width:40px;height:3px}
+.g-row{color:var(--ink);border-color:transparent}
+.kick{font:600 .74rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.stamp{--edge:var(--aqua);flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--aqua2);color:var(--title);background:color-mix(in srgb,var(--edge) 26%,var(--card));color:color-mix(in srgb,var(--edge) 38%,var(--ink))}
 .g-row .main{overflow-wrap:anywhere}
 
-/* the tiles; a to-do list's tile is wide and shows today's score */
+/* the tiles, each with its own beach-towel color; a to-do list's tile is wide and shows today's score */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:var(--gap)}
-.door{position:relative;border-top:3px solid var(--gold);padding-bottom:26px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14'%3E%3Cpath d='M0 9q7.500-7 15 0t15 0 15 0 15 0V14H0z' fill='%231B7780' fill-opacity='.16'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:left bottom;transition:transform .15s}
+.door{--edge:var(--aqua);position:relative;border-top:4px solid var(--edge);padding-bottom:26px;box-shadow:0 3px 10px var(--shade);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14'%3E%3Cpath d='M0 9q7.5-7 15 0t15 0 15 0 15 0V14H0z' fill='%232CC4C1' fill-opacity='.2'/%3E%3C/svg%3E");background-repeat:repeat-x;background-position:left bottom;transition:transform .15s}
+.door:nth-child(5n+1){--edge:var(--coral2)} .door:nth-child(5n+2){--edge:var(--sun)} .door:nth-child(5n+3){--edge:var(--leaf)} .door:nth-child(5n+4){--edge:var(--aqua)} .door:nth-child(5n+5){--edge:var(--sky)}
+.door .stamp{--edge:inherit}
 .door:active{transform:scale(.985)}
 .door .ttl{color:var(--ink)}
 .door.list{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;min-height:0}
-.num{font:600 1.75rem/1 var(--serif);color:var(--teal);font-variant-numeric:tabular-nums}
+.num{font:600 1.75rem/1 var(--serif);color:var(--green);font-variant-numeric:tabular-nums}
 .meter{grid-column:1/-1;height:12px;margin-top:11px;border-radius:999px;background:var(--track);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
-.meter i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--teal2));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.meter i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--aqua),var(--leaf));transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .cnt{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:.82rem;color:var(--muted)}
-.flag{display:none;font-weight:600;color:var(--teal);white-space:nowrap}
+.flag{display:none;font-weight:600;color:var(--coral);white-space:nowrap}
 .door.focus .flag{display:inline}
-.door.focus{box-shadow:0 0 0 2px var(--gold2)}
-.door.done .num{color:var(--gold)}
-.door.done .meter i{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.door.focus{box-shadow:0 0 0 2.5px var(--coral2),0 3px 10px var(--shade)}
+.door.done .meter i{background:linear-gradient(90deg,var(--leaf),var(--sun))}
 .door.off .num{color:var(--muted);font-size:1.2rem}
 .foot{text-align:center}
 @media (min-width:720px){ .wrap{max-width:980px} .cards{grid-template-columns:repeat(6,minmax(0,1fr))} .door{grid-column:span 3} .door.list{grid-column:span 2} .door:not(.list){flex-direction:row;align-items:center;gap:14px;min-height:0} }
 @media (max-width:350px){ .num{font-size:1.45rem} .kicker{letter-spacing:.12em} }
+@media (prefers-color-scheme:dark){ .dusk{opacity:.3} }
 @media (prefers-reduced-motion:reduce){ .scene *,.orn svg,.meter i{animation:none!important;transition:none!important} }
-@media print{ .hero{box-shadow:none} }
+@media print{ .hero,.block,.door{box-shadow:none} }
 </style>
 </head>
 <body>
@@ -146,52 +153,52 @@ h1 span{background:linear-gradient(180deg,#F8E3A6,#C8993A);-webkit-background-cl
   <symbol id="i-star" viewBox="0 0 24 24"><path class="t" d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.9z"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path class="t" d="M5.5 10.5V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7.5L12 5z"/><path d="M3 11.5l9-7.5 9 7.5M10 20v-4.5h4V20"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol>
-  <!-- the compass rose -->
-  <symbol id="s-compass" viewBox="0 0 48 48">
-    <circle class="c-r" cx="24" cy="24" r="14.5"/>
-    <path class="c-b" d="M24 24l7.5-7.5-2.4 5.100zM24 24l7.5 7.5-5.1-2.400zM24 24l-7.5 7.5 2.4-5.100zM24 24l-7.5-7.5 5.1 2.400z"/>
-    <path class="c-a" d="M24 1.500V24l-3.3-3.300zM46.5 24H24l3.3-3.300zM24 46.500V24l3.3 3.300zM1.5 24H24l-3.3 3.300z"/>
-    <path class="c-b" d="M24 1.500V24l3.3-3.300zM46.5 24H24l3.3 3.300zM24 46.500V24l-3.3-3.300zM1.5 24H24l-3.3-3.300z"/>
-    <circle class="c-n" cx="24" cy="24" r="2.1"/>
+  <!-- the hibiscus -->
+  <symbol id="s-flower" viewBox="0 0 48 48">
+    <path class="f-l" d="M24 27C14 24 6 28 2 38c10 3 19-1 22-11zM24 27c10-3 18 1 22 11c-10 3-19-1-22-11z"/>
+    <path class="f-v" d="M22 28.5Q12 30 5 36.5M26 28.5q10 1.5 17 8"/>
+    <g class="f-p"><path d="M24 25C16 20 15 10 24 3c9 7 8 17 0 22z"/><path d="M24 25C16 20 15 10 24 3c9 7 8 17 0 22z" transform="rotate(72 24 25)"/><path d="M24 25C16 20 15 10 24 3c9 7 8 17 0 22z" transform="rotate(144 24 25)"/><path d="M24 25C16 20 15 10 24 3c9 7 8 17 0 22z" transform="rotate(216 24 25)"/><path d="M24 25C16 20 15 10 24 3c9 7 8 17 0 22z" transform="rotate(288 24 25)"/></g>
+    <circle class="f-c" cx="24" cy="25" r="4.2"/>
+    <path class="f-s" d="M24 25l8-10.5"/>
+    <circle class="f-d" cx="32.5" cy="13.8" r="1.7"/><circle class="f-d" cx="29.3" cy="13.5" r="1.2"/><circle class="f-d" cx="33.2" cy="17" r="1.2"/>
   </symbol>
 </svg>
 <div class="wrap">
   <header class="hero">
     <svg class="scene" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B5876"/><stop offset=".5" stop-color="#63B0B0"/><stop offset=".85" stop-color="#F4D58C"/><stop offset="1" stop-color="#FCE9B4"/></linearGradient>
-        <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3AA3A6"/><stop offset="1" stop-color="#0F4660"/></linearGradient>
-        <linearGradient id="g-stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6D7B2"/><stop offset="1" stop-color="#B49A6B"/></linearGradient>
+        <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FC3E0"/><stop offset=".55" stop-color="#A6E6EA"/><stop offset=".9" stop-color="#FFF1BF"/><stop offset="1" stop-color="#FFE7A0"/></linearGradient>
+        <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19AEBB"/><stop offset=".5" stop-color="#3CCFC6"/><stop offset="1" stop-color="#8DE9D7"/></linearGradient>
+        <linearGradient id="g-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDF0CB"/><stop offset="1" stop-color="#EFCB86"/></linearGradient>
       </defs>
       <rect width="360" height="113" fill="url(#g-sky)"/>
-      <circle class="rays" cx="226" cy="112" r="64" fill="none" stroke="#FFF4CC" stroke-opacity=".28" stroke-width="92" stroke-dasharray="10 23.51"/>
-      <circle cx="226" cy="112" r="34" fill="#FFF1C2" opacity=".45"/><circle cx="226" cy="112" r="24" fill="#FFE49A"/>
-      <path d="M120 36q4-4 8 0q4-4 8 0M148 24q3-3 6 0q3-3 6 0" fill="none" stroke="#10263D" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>
-      <!-- the old town on the far shore, and the striped lighthouse -->
-      <path fill="#2F6D40" d="M236 113q2-9 9-9t9 9zM298 113q3-11 11-11t10 11z"/>
-      <path fill="#F0DFB8" d="M252 113V99h16v14zM274 113v-12h20v12zM270 113V86h8v27z"/>
-      <path fill="#B5532E" d="M250 99l10-6 10 6zM272 101l12-6 12 6zM268.5 86l5.5-9 5.5 9z"/>
-      <path fill="#7A5A3A" d="M256 104h3v9h-3zM262 104h3v4h-3zM279 105h3v8h-3zM287 105h3v4h-3zM272.8 90h2.400v5h-2.400z"/>
+      <circle class="rays" cx="226" cy="112" r="64" fill="none" stroke="#FFFBE0" stroke-opacity=".42" stroke-width="92" stroke-dasharray="10 23.51"/>
+      <circle cx="226" cy="112" r="34" fill="#FFE89A" opacity=".6"/><circle cx="226" cy="112" r="24" fill="#FFC94A"/>
+      <path fill="#FFFFFF" opacity=".92" d="M118 54q-6 0-6-5t7-5q2-7 10-7t10 6q8-1 8 6t-7 5zM286 44q-5 0-5-4t6-4q2-6 8-6t8 5q7-1 7 5t-6 4z"/>
+      <path d="M150 34q3-3 6 0q3-3 6 0M172 47q2.5-2.5 5 0q2.5-2.5 5 0" fill="none" stroke="#0B5B4B" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+      <!-- a green island across the water, with palms and a striped lighthouse -->
+      <path fill="#2E9B62" d="M244 113q10-14 26-13q12-10 28-6q14-6 28 2q18 2 34 17z"/>
+      <path d="M268 101v-9M302 96v-8" stroke="#7A5A3A" stroke-width="1.2" stroke-linecap="round"/>
+      <path fill="#1F7A4C" d="M268 92q-6-4-9 0q5-1 9 0zM268 92q6-4 9 0q-5-1-9 0zM268 92q-3-6-7-5q5 1 7 5zM268 92q3-6 7-5q-5 1-7 5zM302 88q-6-4-9 0q5-1 9 0zM302 88q6-4 9 0q-5-1-9 0zM302 88q-3-6-7-5q5 1 7 5zM302 88q3-6 7-5q-5 1-7 5z"/>
       <path fill="#FFFDF5" d="M329 113l2.5-37h7l2.5 37z"/>
-      <path fill="#1A1F29" d="M329.6 104l10.3-7 .4 6-10.9 7.400zM330.5 91l8.3-5.6.4 6-9 6.100zM331.3 79.500l6.9-3.5.4 4.5-7.6 5.100zM330 70h10v6h-10z"/>
-      <path fill="#FFE49A" d="M332 71.200h6v3.600h-6z"/><path fill="#B5332E" d="M329 70l6-6 6 6z"/>
+      <path fill="#1A1F29" d="M329.6 104l10.3-7 .4 6-10.9 7.4zM330.5 91l8.3-5.6.4 6-9 6.1zM331.3 79.5l6.9-3.5.4 4.5-7.6 5.1zM330 70h10v6h-10z"/>
+      <path fill="#FFE49A" d="M332 71.2h6v3.6h-6z"/><path fill="#E0563F" d="M329 70l6-6 6 6z"/>
+      <path fill="#56BE7A" d="M256 113q12-9 28-7q14-6 30 0q16-1 32 7z"/>
       <rect y="112" width="360" height="58" fill="url(#g-sea)"/>
-      <path d="M206 118h40M212 124h28M218 130h16M222 136h8" stroke="#FFE9A6" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
-      <g class="boat"><path fill="#FFF8E6" d="M173 88l13 22h-13z"/><path fill="#F0E0BA" d="M171 92l-10 18h10z"/><path d="M172 86v25" stroke="#5A3B22" stroke-width="1.2"/><path fill="#6B3F22" d="M158 111h31l-5 6h-21z"/></g>
-      <g class="w w1"><path fill="#1E8A93" opacity=".8" d="M0 147q15-7 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V170H0z"/></g>
-      <!-- the fort's corner on our side of the bay, with its domed watchtower -->
-      <path fill="url(#g-stone)" d="M0 100h68l28 9 13 61H0z"/>
-      <path fill="#A48A5E" d="M0 100h68l28 9-.800 4.200L67 105H0z"/>
-      <path fill="none" stroke="#8C7650" stroke-width=".8" opacity=".5" d="M0 122h99M0 136h102M0 150h105M14 105v17M40 105v17M68 106v16M27 122v14M55 122v14M83 122v14M12 136v14M42 136v14M72 136v14M28 150v20M60 150v20M90 150v20"/>
-      <path fill="#A48A5E" d="M87 102l9 15 9-15z"/>
-      <path fill="url(#g-stone)" d="M85 77h22v25H85z"/>
-      <path fill="#A48A5E" d="M83 74h26v4H83z"/>
-      <path fill="#DCCBA3" stroke="#8C7650" stroke-width=".8" d="M84 74q12-20 24 0z"/>
-      <path fill="#8C7650" d="M95.2 56h1.600v5h-1.600z"/><circle cx="96" cy="55" r="2.2" fill="#C89B3C"/>
-      <path fill="#3A2C18" d="M94.5 83h3v10h-3z"/>
-      <g class="palm"><path fill="#27573A" d="M-6 66q40-20 68 6-36-10-64 8z"/><path fill="#2F6D40" d="M-6 58q34-36 72-12-38-8-66 24z"/><path fill="#3C8550" d="M-6 50q22-42 62-34-36 6-56 44z"/><path fill="#2F6D40" d="M-6 44q8-36 40-42-26 16-32 50z"/></g>
-      <g class="w w2"><path fill="#16677A" d="M0 155q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V170H0z"/></g>
-      <g class="w w3"><path fill="#0F3F59" d="M0 162q12-5 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0V170H0z"/><path fill="none" stroke="#FFF8E6" stroke-opacity=".55" stroke-width="1.2" d="M0 162q12-5 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0"/></g>
+      <path d="M206 118h40M212 124h28M218 130h16M222 136h8" stroke="#FFFBE0" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+      <g class="boat"><path fill="#FF8A6E" d="M173 88l13 22h-13z"/><path fill="#FFFDF5" d="M171 92l-10 18h10z"/><path d="M172 86v25" stroke="#5A3B22" stroke-width="1.2"/><path fill="#FFFDF5" d="M158 111h31l-5 6h-21z"/><path fill="#0E7C7B" d="M159.3 112.6h28.4l-1.2 1.6h-26z"/></g>
+      <g class="w w1"><path fill="#6FE0D2" opacity=".75" d="M0 147q15-7 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V170H0z"/></g>
+      <!-- our beach: a sandbar with two palms, an umbrella, a ball and a starfish -->
+      <path fill="url(#g-sand)" d="M0 128q34-10 78-6q44 6 70 48H0z"/>
+      <path fill="none" stroke="#DDB56C" stroke-width="1" stroke-linecap="round" opacity=".6" d="M8 139q6-2 12 0M50 133q6-2 12 0M100 146q5-2 10 0M24 155q6-2 12 0M66 150q6-2 12 0"/>
+      <path fill="#FF8A6E" d="M30 142.5l1.1 3 3.2.1-2.5 2 .8 3-2.6-1.7-2.6 1.7.8-3-2.5-2 3.2-.1z"/>
+      <g transform="rotate(-10 118 136)"><path d="M118 138v-36" stroke="#8A5A32" stroke-width="1.6" stroke-linecap="round"/><path fill="#FF8A6E" d="M98 106a20 15 0 0 1 40 0z"/><path fill="#FFFDF5" d="M118 91l-12.5 15h6.5zM118 91l12.5 15h-6.5z"/><circle cx="118" cy="90.5" r="1.5" fill="#C8432D"/></g>
+      <circle cx="86" cy="138" r="6" fill="#FFFDF5" stroke="#DDB56C" stroke-width=".6"/><path fill="#FF8A6E" d="M86 132a6 6 0 0 1 5.2 3L86 138z"/><path fill="#2CC4C1" d="M91.2 141a6 6 0 0 1-5.2 3v-6z"/><path fill="#FFC94A" d="M80.8 141a6 6 0 0 1 0-6l5.2 3z"/>
+      <g class="palm2"><path d="M84 124q-2-18-10-32" fill="none" stroke="#9C6B3C" stroke-width="4" stroke-linecap="round"/><path fill="#1F8A54" d="M74 92q14-10 26 2q-14-4-26-2zM74 92q-14-10-28 0q14-4 28 0z"/><path fill="#49B877" d="M74 92q8-16 22-14q-13 2-22 14zM74 92q-2-16-16-20q9 6 16 20z"/><path fill="#2FA366" d="M74 92q-10 2-16 14q6-9 16-14zM74 92q10 2 15 14q-6-9-15-14z"/></g>
+      <g class="palm"><path d="M40 130q0-36 14-64" fill="none" stroke="#9C6B3C" stroke-width="5" stroke-linecap="round"/><path d="M37.8 120h5M38.9 108h5M41 96h5M44.2 84h5M47.9 74h5" stroke="#7A4F28" stroke-width="1" opacity=".55"/><path fill="#1F8A54" d="M54 66q20-14 38 4q-20-8-38-4zM54 66q-20-14-40 2q20-6 40-2z"/><path fill="#49B877" d="M54 66q14-22 34-18q-20 2-34 18zM54 66q-4-24-24-28q14 8 24 28z"/><path fill="#2FA366" d="M54 66q4-22 20-30q-10 12-20 30zM54 66q-16 0-26 18q10-12 26-18zM54 66q16 2 24 20q-10-14-24-20z"/><circle cx="52" cy="68.5" r="2.3" fill="#7A4F28"/><circle cx="56.5" cy="69.5" r="2.3" fill="#8A5A32"/></g>
+      <g class="w w2"><path fill="#34C9C3" d="M0 155q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V170H0z"/><path fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.1" d="M0 155q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0"/></g>
+      <rect class="dusk" width="360" height="170"/>
+      <g class="w w3"><path class="shore" d="M0 162q12-5 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0V176H0z"/><path fill="none" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="1.8" d="M0 162q12-5 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0"/></g>
     </svg>
     <div class="plate">
       <p class="kicker" id="kicker">Today</p>
@@ -199,7 +206,7 @@ h1 span{background:linear-gradient(180deg,#F8E3A6,#C8993A);-webkit-background-cl
     </div>
   </header>
   <p class="status" id="sync-status"></p>
-  <div class="orn" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#s-compass"/></svg></div>
+  <div class="orn" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#s-flower"/></svg></div>
 
   <section class="block" aria-labelledby="glance-h">
     <div class="sec-head"><h2 id="glance-h">Today at a glance</h2></div>
