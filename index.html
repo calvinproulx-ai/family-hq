@@ -67,10 +67,6 @@ symbol .d{stroke-width:2.1}
 
 header.top{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center}
 .kicker{grid-column:1/-1;font:600 .74rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--season);margin:0 0 6px}
-.who,.pick{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
-.who button,.pick button{border:0;background:none;padding:6px 16px;border-radius:999px}
-.pick button{padding:4px 12px;font-size:.875rem}
-.who button[aria-pressed="true"],.pick button[aria-pressed="true"]{background:var(--terra);color:var(--on)}
 .status{font-size:.8rem;margin:8px 0 0;color:var(--muted)}
 .status.bad{color:var(--beet)}
 
@@ -126,23 +122,6 @@ symbol .stem{fill:none;stroke:var(--season);stroke-width:2.2;stroke-linecap:roun
 .ghost.danger{color:var(--beet);border-color:var(--beet)}
 .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 
-/* tasks */
-.check{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
-.check > input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--green);flex:none}
-.check .body{flex:1;min-width:0}
-/* the task's title is a button: tap it to edit. (Not named .t: the icon sprite uses that for its tint.) */
-.tt{display:block;width:100%;text-align:left;border:0;background:none;padding:0;overflow-wrap:anywhere}
-.check.done .tt{text-decoration:line-through;color:var(--muted)}
-.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:3px;font-size:.8rem;color:var(--muted)}
-.pill{display:inline-block;font-size:.75rem;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:0 9px;white-space:nowrap}
-.pill.mom{border-color:var(--terra);color:var(--terra)}
-.pill.dad{border-color:var(--green);color:var(--green)}
-.due.over{color:var(--beet);font-weight:600}
-.due.today{color:var(--ink);font-weight:600}
-.empty{padding:10px 0 2px;margin:0}
-details.done-box{margin-top:16px;font-size:.95rem}
-details.done-box summary{color:var(--muted);cursor:pointer}
-
 /* quick links */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px 6px 10px;text-decoration:none;max-width:100%;min-width:0}
@@ -157,8 +136,8 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   padding:8px 14px;border-radius:999px;font-size:.875rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1}
 @media (max-width:520px){ h1{font-size:2rem} .block{padding:16px 14px} }
-@media (max-width:350px){ h1{font-size:1.7rem} .who button{padding:6px 12px} }
-@media print{ body{background-image:none} .who,.pick,.add,.row-actions,.orn,#edit-links{display:none} }
+@media (max-width:350px){ h1{font-size:1.7rem} }
+@media print{ body{background-image:none} .add,.row-actions,.orn,#edit-links{display:none} }
 </style>
 </head>
 <body>
@@ -169,6 +148,7 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   <symbol id="i-nanny" viewBox="0 0 24 24"><circle cx="6.600" cy="7.200" r="2.500"/><circle cx="17.400" cy="7.200" r="2.500"/><circle class="t" cx="12" cy="13" r="7"/><path class="d" d="M9.400 11.600h.01M14.600 11.600h.01"/><path d="M10.300 15.200c.9 1 2.500 1 3.400 0"/><path class="d" d="M12 13.700h.01"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.500 13.500a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1.200 1.200"/><path d="M13.500 10.500a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.200-1.200"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path class="t" d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.9z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path class="t" d="M5.5 10.5V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7.5L12 5z"/><path d="M3 11.5l9-7.5 9 7.5M10 20v-4.5h4V20"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol>
   <!-- seasonal ornaments -->
   <symbol id="s-holiday" viewBox="0 0 72 30">
@@ -210,10 +190,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   <header class="top">
     <p class="kicker" id="kicker">Today</p>
     <h1>Family HQ</h1>
-    <div class="who" role="group" aria-label="Who is using this page">
-      <button data-person="Mom" aria-pressed="false">Mom</button>
-      <button data-person="Dad" aria-pressed="false">Dad</button>
-    </div>
   </header>
   <p class="status" id="sync-status"></p>
   <div class="orn" aria-hidden="true"><svg viewBox="0 0 72 30"><use id="orn-use" href="#s-autumn"/></svg></div>
@@ -224,26 +200,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   </section>
 
   <nav class="cards" id="doors" aria-label="Family sites"></nav>
-
-  <section class="block" id="tasks" aria-labelledby="tasks-h">
-    <div class="sec-head">
-      <h2 id="tasks-h">Tasks</h2>
-      <div class="pick" role="group" aria-label="Whose tasks to show">
-        <button data-filter="all" aria-pressed="true">Everyone</button>
-        <button data-filter="mine" aria-pressed="false">Mine</button>
-      </div>
-    </div>
-    <form class="add" id="add-task" autocomplete="off">
-      <label class="wide">What needs doing?<input id="t-title" type="text" maxlength="200" required enterkeyhint="done"></label>
-      <label>List<input id="t-list" type="text" maxlength="40" list="list-names" required></label>
-      <label>Who<select id="t-owner"><option>Either</option><option>Mom</option><option>Dad</option></select></label>
-      <label>Due (optional)<input id="t-due" type="date"></label>
-      <button class="primary" type="submit">Add task</button>
-    </form>
-    <datalist id="list-names"></datalist>
-    <div id="task-lists"></div>
-    <details class="done-box" id="done-box" hidden><summary id="done-sum">Done lately</summary><div id="done-list"></div></details>
-  </section>
 
   <section class="block" id="links" aria-labelledby="links-h">
     <div class="sec-head">
@@ -259,7 +215,7 @@ details.done-box summary{color:var(--muted);cursor:pointer}
     </form>
   </section>
 
-  <p class="foot">Tasks and links are saved to the family Google Sheet, so both phones show the same lists. There is no password: anyone who has this page’s address can see and change what is here, so keep private details out. <span id="hq-version"></span></p>
+  <p class="foot">Quick links are saved to the family Google Sheet, so every phone shows the same ones. There is no password: anyone who has this page’s address can see and change what is here, so keep private details out. <span id="hq-version"></span></p>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -271,8 +227,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   const API = String(C.api || '').trim();                       // the Apps Script web app shared with the meals site
   const MEALS = String(C.meals || '').replace(/\/*$/, '/');     // the meals site; its week.json feeds "Today at a glance"
   const connected = () => /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API);
-  const OWNERS = ['Either', 'Mom', 'Dad'];
-  const DONE_DAYS = 14;                                         // how long a finished task stays under "Done lately"
 
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -285,12 +239,8 @@ details.done-box summary{color:var(--muted);cursor:pointer}
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
 
-  let S = store.get('hq:state', {tasks: [], links: [], ticks: []});   // tasks, links and prep check-offs (last copy from the Sheet)
+  let S = store.get('hq:state', {tasks: [], links: [], ticks: []});   // quick links and prep check-offs (last copy from the Sheet; it still sends a tasks list, which this page no longer shows)
   let W = null;                                                       // this week's meal plan, read from the meals site
-  // Mom or Dad. Kept under the meals site's key, so choosing on either site sets both (they share one address)
-  let person = store.get('fm:person', '');
-  let filter = store.get('hq:filter', 'all');
-  let editing = null;      // id of the task whose edit form is open
   let editLinks = false;
 
   // ---------- small helpers ----------
@@ -301,7 +251,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   const isDone = (t) => t.done === true || String(t.done).toUpperCase() === 'TRUE';
   const newId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 20);
   const shortMeal = (m) => String(m || '').split(' · ')[0];
-  const mine = (t) => !person || t.owner === person || t.owner === 'Either';
   const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
   function toast(msg) {
@@ -309,8 +258,8 @@ details.done-box summary{color:var(--muted);cursor:pointer}
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2800);
   }
   function setStatus(msg, bad) { const s = $('#sync-status'); s.textContent = msg; s.classList.toggle('bad', !!bad); }
-  // true while someone is typing or has an edit form open, so a background refresh doesn't wipe it
-  const typing = () => { const a = document.activeElement; return editing !== null || (!!a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox'); };
+  // true while someone is typing, so a background refresh doesn't wipe it
+  const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox'; };
 
   // the look follows the time of year, the same way the meals site does
   function setSeason(d) {
@@ -336,7 +285,7 @@ details.done-box summary{color:var(--muted);cursor:pointer}
       if (!typing()) render();
     } catch (e) {
       setStatus(e.message === 'old_script'
-        ? 'The Google script needs its newest version before tasks and links can be saved.'
+        ? 'The Google script needs its newest version before quick links can be saved.'
         : 'Couldn’t reach the Google Sheet. Showing the last saved copy.', true);
     }
   }
@@ -355,12 +304,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
       return false;
     }
   }
-  // show the change at once, then send it
-  function saveTask(t) {
-    S.tasks = S.tasks.filter((x) => x.id !== t.id).concat([t]); render();
-    return push({action: 'task', op: 'save', id: t.id, list: t.list, title: t.title, owner: t.owner, due: t.due || '', done: isDone(t)});
-  }
-  function deleteTask(id) { S.tasks = S.tasks.filter((x) => x.id !== id); render(); return push({action: 'task', op: 'delete', id}); }
 
   // ---------- Today at a glance ----------
   function gRow(href, iconName, cls, label, main, sub) {
@@ -393,13 +336,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
           nice(next.date) + ' · ' + plural(next.ids.length, 'task', 'tasks') + (done ? ', ' + done + ' done' : '')));
       }
     }
-    // tasks
-    const open = S.tasks.filter((t) => !isDone(t) && mine(t));
-    const due = open.filter((t) => t.due === d).length, over = open.filter((t) => t.due && t.due < d).length;
-    const bits = [];
-    if (over) bits.push(over + ' overdue');
-    bits.push(plural(open.length, 'open task', 'open tasks') + (person ? ' for you' : ' in all'));
-    box.append(gRow('#tasks', 'tasks', 'green', person ? 'Tasks for ' + person : 'Tasks', due ? due + ' due today' : 'Nothing due today', bits.join(' · ')));
   }
 
   // ---------- the doors to the other sites ----------
@@ -412,77 +348,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
       box.append(a);
     });
     box.hidden = !box.children.length;
-  }
-
-  // ---------- tasks ----------
-  function ownerPill(o) { return el('span', 'pill' + (o === 'Mom' ? ' mom' : o === 'Dad' ? ' dad' : ''), o); }
-  function ownerSelect(value) { const s = el('select'); OWNERS.forEach((o) => { const op = el('option', null, o); op.selected = o === value; s.append(op); }); return s; }
-  function taskRow(t) {
-    const done = isDone(t), d = today();
-    const row = el('div', 'check' + (done ? ' done' : ''));
-    const cb = el('input'); cb.type = 'checkbox'; cb.checked = done; cb.setAttribute('aria-label', (done ? 'Reopen: ' : 'Done: ') + t.title);
-    cb.addEventListener('change', () => { editing = null; saveTask(Object.assign({}, t, {done: cb.checked})); });
-    const body = el('div', 'body');
-    if (editing === t.id) { body.append(editForm(t)); row.append(cb, body); return row; }
-    const title = el('button', 'tt', t.title); title.type = 'button'; title.title = 'Tap to change';
-    title.addEventListener('click', () => { editing = t.id; render(); const i = document.querySelector('#edit-title'); if (i) i.focus(); });
-    const meta = el('div', 'meta'); meta.append(ownerPill(t.owner));
-    if (done) meta.append(el('span', null, 'Done' + (t.done_at ? ' ' + nice(String(t.done_at).slice(0, 10)) : '')));
-    else if (t.due) meta.append(el('span', 'due' + (t.due < d ? ' over' : t.due === d ? ' today' : ''), t.due < d ? 'Overdue · ' + nice(t.due) : t.due === d ? 'Due today' : 'Due ' + nice(t.due)));
-    body.append(title, meta); row.append(cb, body); return row;
-  }
-  function editForm(t) {
-    const f = el('form', 'add'); f.autocomplete = 'off';
-    const mk = (label, input, wide) => { const l = el('label', wide ? 'wide' : null, label); l.append(input); return l; };
-    const title = el('input'); title.type = 'text'; title.maxLength = 200; title.required = true; title.value = t.title; title.id = 'edit-title';
-    const list = el('input'); list.type = 'text'; list.maxLength = 40; list.required = true; list.value = t.list; list.setAttribute('list', 'list-names');
-    const owner = ownerSelect(t.owner);
-    const due = el('input'); due.type = 'date'; due.value = t.due || '';
-    const acts = el('div', 'row-actions'); acts.style.flex = '1 1 100%';
-    const save = el('button', 'primary', 'Save'); save.type = 'submit';
-    const cancel = el('button', 'ghost', 'Cancel'); cancel.type = 'button'; cancel.addEventListener('click', () => { editing = null; render(); });
-    // deleting takes two taps, so a slip of the thumb can't remove a task
-    const del = el('button', 'ghost danger', 'Delete'); del.type = 'button';
-    del.addEventListener('click', () => {
-      if (del.dataset.armed) { editing = null; deleteTask(t.id); return; }
-      del.dataset.armed = '1'; del.textContent = 'Tap again to delete';
-      setTimeout(() => { delete del.dataset.armed; del.textContent = 'Delete'; }, 4000);
-    });
-    acts.append(save, cancel, del);
-    f.append(mk('Task', title, true), mk('List', list), mk('Who', owner), mk('Due (optional)', due), acts);
-    f.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const next = Object.assign({}, t, {title: title.value.trim(), list: list.value.trim(), owner: owner.value, due: due.value});
-      if (!next.title || !next.list) return;
-      editing = null; saveTask(next);
-    });
-    return f;
-  }
-  function renderTasks() {
-    document.querySelectorAll('.pick button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.filter === filter ? 'true' : 'false'));
-    const d = today();
-    const show = (t) => filter !== 'mine' || mine(t);
-    const open = S.tasks.filter((t) => !isDone(t) && show(t));
-    const box = $('#task-lists'); box.replaceChildren();
-    // lists in A–Z order; inside a list, overdue and soonest first, then tasks with no date in the order they were added
-    const rank = (t) => (t.due || '9999-99-99') + '|' + String(t.created || '');
-    const names = [...new Set(open.map((t) => String(t.list)))].sort((a, b) => a.localeCompare(b, undefined, {sensitivity: 'base'}));
-    names.forEach((name) => {
-      const rows = open.filter((t) => String(t.list) === name).sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0));
-      const h = el('h3', null, name); h.append(el('span', 'n', String(rows.length))); box.append(h);
-      rows.forEach((t) => box.append(taskRow(t)));
-    });
-    if (!open.length) box.append(el('p', 'muted empty', S.tasks.some((t) => !isDone(t)) ? 'Nothing open for ' + person + '. Tap Everyone to see the rest.' : 'No open tasks. Add the first one above.'));
-    // finished tasks stay visible for two weeks, newest first, so a wrong tap can be undone
-    const cut = new Date(); cut.setDate(cut.getDate() - DONE_DAYS); const from = iso(cut);
-    const done = S.tasks.filter((t) => isDone(t) && show(t) && String(t.done_at || d).slice(0, 10) >= from)
-      .sort((a, b) => (String(a.done_at) < String(b.done_at) ? 1 : -1));
-    $('#done-box').hidden = !done.length;
-    $('#done-sum').textContent = 'Done lately (' + done.length + ')';
-    $('#done-list').replaceChildren(...done.map(taskRow));
-    // names already in use, plus a few to start from, are offered when picking a list
-    const all = [...new Set(S.tasks.map((t) => String(t.list)).concat(['House', 'Errands', 'Kids']))].sort((a, b) => a.localeCompare(b));
-    $('#list-names').replaceChildren(...all.map((n) => { const o = el('option'); o.value = n; return o; }));
   }
 
   // ---------- quick links ----------
@@ -509,28 +374,10 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   }
 
   function render() {
-    document.querySelectorAll('.who button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.person === person ? 'true' : 'false'));
-    renderGlance(); renderTasks(); renderLinks();
+    renderGlance(); renderLinks();
   }
 
   // ---------- wiring ----------
-  document.querySelectorAll('.who button').forEach((b) => b.addEventListener('click', () => {
-    person = b.dataset.person; store.set('fm:person', person);
-    if (!$('#t-title').value) $('#t-owner').value = person;
-    render();
-  }));
-  document.querySelectorAll('.pick button').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.filter === 'mine' && !person) { toast('Choose Mom or Dad at the top first.'); return; }
-    filter = b.dataset.filter; store.set('hq:filter', filter); render();
-  }));
-  $('#add-task').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const title = $('#t-title').value.trim(), list = $('#t-list').value.trim();
-    if (!title || !list) return;
-    store.set('hq:list', list);
-    saveTask({id: newId(), list, title, owner: $('#t-owner').value, due: $('#t-due').value, done: false, created: new Date().toISOString()});
-    $('#t-title').value = ''; $('#t-due').value = ''; $('#t-title').focus();
-  });
   $('#edit-links').addEventListener('click', () => { editLinks = !editLinks; renderLinks(); if (editLinks) $('#l-label').focus(); });
   $('#add-link').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -547,9 +394,6 @@ details.done-box summary{color:var(--muted);cursor:pointer}
   setInterval(() => { if (!typing()) refresh(); }, 30000);
 
   // ---------- start ----------
-  if (filter === 'mine' && !person) filter = 'all';
-  $('#t-list').value = store.get('hq:list', 'House');
-  if (person) $('#t-owner').value = person;
   setSeason(new Date());
   if (C.version) $('#hq-version').textContent = 'Version ' + C.version + '.';
   renderDoors(); render(); pull();
