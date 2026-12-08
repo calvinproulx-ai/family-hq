@@ -1,11 +1,12 @@
 # Family HQ
 
-Our family's home page: what's for dinner tonight, the next prep session, shared task lists, quick links, and doors to the meal planner, the nanny tracker and Tay To Do. Each of those pages has a "Family HQ" button that comes back here.
+Our family's home page: what's for dinner tonight, the next prep session, shared task lists, quick links, and doors to the meal planner, the nanny tracker, Tay To Do and Thermo To Do. Each of those pages has a "Family HQ" button that comes back here.
 
 - Live page: https://calvinproulx-ai.github.io/family-hq/
 - Meal planning: https://calvinproulx-ai.github.io/family-meals/
 - Nanny tracker: https://calvinproulx-ai.github.io/lily-teddy-planner/
 - Tay To Do: https://calvinproulx-ai.github.io/tay-to-do/
+- Thermo To Do: https://calvinproulx-ai.github.io/thermo-to-do/
 
 ## What's in this repository
 
