@@ -24,7 +24,7 @@ Calvin and his wife both work on this, each with their own AI assistant, and bot
 
 ## What is on the page
 
-- **Header.** A drawn scene (sunrise over the bay, the fort's corner with its watchtower, a palm, a sailboat, the old town and the striped lighthouse, waves) over a navy plate with today's date and the title. Then a compass and a line that says when the page last heard from the Sheet.
+- **Header.** A drawn beach scene (the sun on the water, a sandbar with two palms, an umbrella, a ball and a starfish, a sailboat, a green island with a striped lighthouse, waves) over a strip of sand with today's date and the title. Then a line that says when the page last heard from the Sheet, and a hibiscus.
 - **Today at a glance.** Two rows, each a link:
   - *Dinner tonight* and dessert, read from the meals site's `data/week.json` (`plan` rows with `who: "Family"` and `slot: "Dinner"` or `"Dessert"` for today's date). If today is outside the posted week, the row says the plan isn't posted yet.
   - *Prep today* or *Next prep*: the first prep session dated today or later in `week.json`, with how many of its tasks are checked (from the Sheet's `Ticks`, list `prep:<week_start>`).
@@ -52,10 +52,11 @@ The page only reads. It never sends a change anywhere.
 
 ## Look and feel
 
-Since 2026.12.08.3 the HQ has its own look, all year: St. Augustine by the sea. Navy, gold and teal on cream, with coquina stone in the header. It no longer follows the meals site or the seasons.
+The HQ has its own look, all year, and does not follow the meals site or the seasons. Since 2026.12.08.4 it is an island beach: turquoise water, palm and lagoon greens and warm sand, with coral and a mango-yellow sun for accents. (2026.12.08.3 was navy, gold and teal with a stone fort in the header. Calvin asked for the change the same day because it looked too much like his business website. Don't bring navy and gold, the fort or a compass back.)
 
-- Colors are CSS variables at the top of the style block (`--navy`, `--gold`, `--gold2`, `--teal`, `--teal2`, `--paper`, `--card`, `--ink`, `--muted`), with a dark set for night mode. Change colors there. Gold is for trim and for text on navy; on cream, text is navy or teal so it stays readable.
-- The header scene is one SVG drawn for this page. The sun's rays turn, the boat bobs, the palm sways and the waves roll; `prefers-reduced-motion` stops all of it. Every drawing here is our own: don't add logos or artwork from any company or from anyone's logo designs.
+- Colors are CSS variables at the top of the style block, with a dark set for night mode. Change colors there. For words: `--ink`, `--muted`, `--title` (the title and date), `--accent` (small labels), `--green` (the percent) and `--coral` ("HQ" and "Needs you most"); each is 4.5:1 or better on its background, except the large "HQ". For decoration only, never for small words: `--aqua`, `--aqua2`, `--leaf`, `--sun`, `--coral2`, `--sky`. `--panel1` and `--panel2` are the green panel behind "Today at a glance"; `--beach1` and `--beach2` are the sand under the title, and the last wave in the scene is filled with `--beach1` so the water meets the sand.
+- Each tile takes the next color in turn for its top edge and icon (`--edge`: coral, sun, leaf, aqua, sky). A finished list's bar runs from green to sun yellow. The list that needs you most gets a coral ring.
+- The header scene is one SVG drawn for this page. The sun's rays turn, the boat bobs, the palms sway and the waves roll; `prefers-reduced-motion` stops all of it. On a wide screen only the lower part of the scene shows, so keep what matters below the middle. In night mode a dark wash (`.dusk`) sits over the scene. Every drawing here is our own: don't add logos or artwork from any company or from anyone's logo designs.
 - Typefaces: Fraunces for headings and Instrument Sans for text, from Google Fonts.
 - One class name is taken by the drawn icons and must not be reused for anything else: `.t` (an icon's tint).
 - Check at 320px wide and up, on a wide screen, and in dark mode. Nothing should scroll sideways.
