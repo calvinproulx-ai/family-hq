@@ -21,7 +21,7 @@ There is nothing to build. The page runs on GitHub Pages from the `main` branch.
 
 Nothing is saved from this page; it only reads. Dinner and prep come from the meals site and the "Family meals" Google Sheet. The scores come from the three to-do lists: Family To Do and Thermo To Do are in that same Sheet, and Tay To Do's list is read through the link its own page uses.
 
-The look is St. Augustine by the sea: navy, gold and teal, with a sunrise over the bay at the top.
+The look is an island beach: turquoise water, palm greens and sand, with a beach scene at the top.
 
 ## On each phone
 
