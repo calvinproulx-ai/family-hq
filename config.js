@@ -1,7 +1,7 @@
 // Family HQ settings. This is the only file to change when an address changes or a new card is wanted.
 window.HQ_CONFIG = {
   // Raise this every time anything in this repository is published: the date, then a counter. It shows at the foot of the page.
-  version: "2026.12.08.3",
+  version: "2026.12.08.4",
   // The Google Apps Script web app the page reads from (ends in /exec): prep check-offs and the to-do lists. It is the same one the meals site uses.
   api: "https://script.google.com/macros/s/AKfycbyBN5lKj6bcXyeeNwbVkoERxZgcKDamEs_sM326OLiIuretNV1XspGPi3Uz30X0zn15KQ/exec",
   // The meals site. "Today at a glance" reads its data/week.json.
