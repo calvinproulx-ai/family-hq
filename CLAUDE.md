@@ -21,6 +21,7 @@ Calvin and his wife both work on this, each with their own AI assistant, and bot
 | `config.js` | The web app address, the meals site address, the tiles (and which ones show a score) and the version |
 | `README.md` | A short description for people |
 | `AGENTS.md` | One line that sends other assistants to this file |
+| `mischief/index.html` | The sealed file: a one-season page for the parents, on its own address (`/family-hq/mischief/`). See "The sealed file" |
 
 ## What is on the page
 
@@ -28,7 +29,8 @@ Calvin and his wife both work on this, each with their own AI assistant, and bot
 - **Today at a glance.** Two rows, each a link:
   - *Dinner tonight* and dessert, read from the meals site's `data/week.json` (`plan` rows with `who: "Family"` and `slot: "Dinner"` or `"Dessert"` for today's date). If today is outside the posted week, the row says the plan isn't posted yet.
   - *Prep today* or *Next prep*: the first prep session dated today or later in `week.json`, with how many of its tasks are checked (from the Sheet's `Ticks`, list `prep:<week_start>`).
-- **Tiles.** One for each entry in `cards` in `config.js` (now Meal planning, Nanny tracker, Family To Do, Tay To Do and Thermo To Do; each of those pages has a "Family HQ" button back to this one). Icons available: `meals`, `nanny`, `tasks`, `prep`, `link`, `star`, `home`.
+- **Tiles.** One for each entry in `cards` in `config.js` (now Meal planning, Nanny tracker, the sealed tile "Mischief Dept." through Dec 31, 2026, Family To Do, Tay To Do and Thermo To Do; each of those pages has a "Family HQ" button back to this one). Icons available: `meals`, `nanny`, `tasks`, `prep`, `link`, `star`, `home`, `lock`. A card may have `from` and `until` (New York dates): outside them the tile is not shown, and an open page adds or drops it by itself when the day changes.
+- **A tally on a tile.** A card with `tally: {list, first, days}` is wide and shows "3/14", a striped bar and one line of status ("First night: Fri, Dec 11", "Tonight's job is waiting", "Tonight's job is done", "Last day. Nothing to do tonight.", "All wrapped up"). It counts check-offs the page already has from `?hq=1`: one item named `d<date>` for each of `days` days from `first`, each ticked the evening before its day. It never reads or shows a word from the list behind it, and it never takes "Needs you most".
 - **Today's score on a to-do tile.** A tile whose card has `bar` is wide and shows the percent done today, a bar, "4 of 14 done today", and "Needs you most" on the list with the smallest share done. See "The scores" below.
 - **Nothing else.** The HQ used to hold shared task lists with a Mom / Dad switch (taken off in 2026.12.08.2) and quick links (taken off in 2026.12.08.3). Don't add them back; a new list gets its own page and a tile.
 
@@ -71,9 +73,25 @@ With stand-ins for the web app, the meals site and the Tay To Do page (never the
 4. With everything unreadable and nothing remembered, the page says so in plain words and shows no error.
 5. No request other than reads, no task words anywhere on the page or in its storage, no errors in the console.
 
+## The sealed file (`mischief/`)
+
+A page for the parents only, for one season (December 2026). It is in this repository so it needs no setup of its own; it loads `../config.js` for the web app address and has its own `VERSION` at the top of its script. **Raise that `VERSION` whenever the page changes.**
+
+- **Nothing of the plan is in this repository, and nothing may be added.** The titles, setups, notes and supplies live in the family Google Sheet (tab `Elves`, through the web app's plan service: `GET ?plan=elves`, entries `meta`, `supplies` and one `d<date>` per morning, each a JSON object). Calvin chose this on Dec 9, 2026 so the words are not in public code. Don't paste any of them into a file, a comment, a test kept here or a commit message.
+- **The cover gives nothing away.** Before the check the page shows only "Sealed file / Grown-ups only" and a times-table question; it fetches nothing and holds no words of the plan. The browser tab's title stays "Mischief Dept." The HQ tile shows a padlock, a count and a status line. Keep all of that free of anything a child could read as a spoiler.
+- **The check** is a speed bump for small children, not security: anyone who can do the sum, or who has the web app's address, can read the plan. Three misses pause the keypad for a few seconds. The file stays open in that tab for 30 minutes, closes itself after 5 minutes in the background, and "Hide" closes it at once and takes the words off the page.
+- **Check-offs** use the web app's tick service, list `elves:2026-12-12`: item `d<date>` when that morning's adventure is set up, `s:<supply name in lower case>` for a supply. The HQ tile counts the `d` items. A tick is shown at once, sent in order, and taken back with a message if it cannot be saved.
+- **Days** are New York's. "Tonight's mission" is tomorrow morning's entry.
+- **Editing a night** (Edit in its file) saves that one entry back through the plan service. Supplies in the checklist are edited in the Sheet (or ask an assistant).
+- **Printing** uses the browser's print: only the chosen notes print, each in a dashed box to cut out, with a small date label outside the box.
+- Text from the Sheet is always put on the page as text, never as HTML.
+- After the season: the HQ tile hides itself after `until`. The page and the Sheet tab can stay; nothing repeats.
+
+Check before publishing a change to it (stand-in web app, made-up plan): the cover fetches nothing and shows no plan words; each kind of day (before, a setup night, the last morning, after) shows the right card; a tick reaches the Sheet and comes back on a second phone; Hide and the background timer clear the page; edit, copy and print carry a note exactly; nothing scrolls sideways from 320px up.
+
 ## Don'ts
 
-- Don't add anything that is typed, saved or checked off on this page. It is a snapshot and a launch pad.
+- Don't add anything that is typed, saved or checked off on the HQ page itself. It is a snapshot and a launch pad. (The sealed file is its own page.)
 - Don't add a password or a settings screen. The addresses live in `config.js` on purpose, so the page works with nothing to set up on a phone. Anyone who has the page's address can see it.
 - Don't put anything private on the page or in this repository: no task words, medical details, account numbers, passwords or door codes. It's public.
 - Don't copy the Tay To Do access key or web app address into this repository.
