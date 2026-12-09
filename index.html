@@ -14,10 +14,10 @@
 /* An island beach: turquoise water, palm greens and warm sand, with coral and a mango sun for accents. One look all year. */
 :root{
   --paper:#FFF6E0; --card:#FFFEF8; --line:#EADFBE; --ink:#16342B; --muted:#55695F;
-  --panel1:#0E7C7B; --panel2:#177E55; --accent:#0E7C7B; --green:#17754F; --title:#0B5B4B;
+  --accent:#0E7C7B; --green:#17754F; --title:#0B5B4B;
   --aqua:#2CC4C1; --aqua2:#9BE7DC; --leaf:#3FA860; --sun:#FFC94A; --coral:#C8432D; --coral2:#FF8A6E; --sky:#4FB3D9;
   --beach1:#FDEFC8; --beach2:#F3D592; --frame:#FFFFFF; --bad:#B3372B;
-  --on:#FFFFFF; --track:rgba(14,124,123,.14); --shade:rgba(11,91,75,.16);
+  --track:rgba(14,124,123,.14); --shade:rgba(11,91,75,.16);
   --season:var(--leaf); --terra:var(--accent); --beet:var(--bad);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26'%3E%3Cpath d='M0 13q15-9 30 0t30 0 30 0 30 0' fill='none' stroke='%232CC4C1' stroke-opacity='.11' stroke-width='2'/%3E%3C/svg%3E");
   --radius:16px; --gap:16px;
@@ -28,7 +28,7 @@
 @media (prefers-color-scheme: dark){
   :root{
     --paper:#07221E; --card:#0F352E; --line:#215248; --ink:#F4F1DC; --muted:#A8C4B8;
-    --panel1:#0B5553; --panel2:#0F5A3D; --accent:#6FDCD3; --green:#86DDA0; --title:#F4F1DC; --coral:#FF9D85;
+    --accent:#6FDCD3; --green:#86DDA0; --title:#F4F1DC; --coral:#FF9D85;
     --beach1:#17463D; --beach2:#103830; --frame:#1B4A40; --bad:#FF9D85; --track:rgba(255,255,255,.14); --shade:rgba(0,0,0,.35);
     color-scheme: dark;
   }
@@ -60,14 +60,6 @@ symbol .d{stroke-width:2.1}
 .status{font-size:.8rem;margin:8px 0 0;color:var(--muted)}
 .status.bad{color:var(--beet)}
 
-/* Today at a glance */
-.glance{display:flex;flex-direction:column;gap:10px}
-.g-row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;text-decoration:none}
-.g-row .main{font-family:var(--serif);font-size:1.08rem;line-height:1.3;margin-top:1px}
-.g-row .sub{font-size:.875rem;color:var(--muted)}
-.g-row .go{margin-left:auto;color:var(--muted);flex:none}
-.g-row .txt{min-width:0}
-
 .door{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-decoration:none;min-height:128px}
 .door .stamp{width:44px;height:44px}
 .door .stamp .ic{width:25px;height:25px}
@@ -76,7 +68,7 @@ symbol .d{stroke-width:2.1}
 .door .tx{min-width:0}
 
 .foot{font-size:.8rem;color:var(--muted);margin:22px 2px 0}
-@media (max-width:520px){ h1{font-size:2rem} .block{padding:16px 14px} }
+@media (max-width:520px){ h1{font-size:2rem} }
 
 /* ---------- the header: a postcard from the beach ---------- */
 .hero{position:relative;margin:4px 3px 0;border:4px solid var(--frame);border-radius:24px;overflow:hidden;background:var(--beach1);box-shadow:0 0 0 1px var(--line),0 10px 24px var(--shade)}
@@ -108,15 +100,8 @@ h1 span{color:var(--coral)}
 @keyframes bloom{0%{transform:scale(.3) rotate(-70deg);opacity:0}100%{transform:none;opacity:1}}
 .f-p{fill:var(--coral2);stroke:var(--coral);stroke-width:.6;stroke-opacity:.45} .f-c{fill:var(--coral)} .f-l{fill:var(--leaf)} .f-v{fill:none;stroke:var(--green);stroke-width:.8;stroke-linecap:round;opacity:.6} .f-s{fill:none;stroke:var(--sun);stroke-width:1.6;stroke-linecap:round} .f-d{fill:var(--sun)}
 
-/* Today at a glance: a lagoon panel, turquoise into palm green */
-.block{background:linear-gradient(135deg,var(--panel1),var(--panel2));color:var(--on);border-radius:var(--radius);padding:18px;margin-bottom:var(--gap);box-shadow:0 8px 18px var(--shade)}
-.sec-head{margin-bottom:12px}
-.block h2{color:var(--on)}
-.block h2::after{background:var(--sun);width:40px;height:3px}
-.g-row{color:var(--ink);border-color:transparent}
-.kick{font:600 .74rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+/* the round badge behind a tile's icon */
 .stamp{--edge:var(--aqua);flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--aqua2);color:var(--title);background:color-mix(in srgb,var(--edge) 26%,var(--card));color:color-mix(in srgb,var(--edge) 38%,var(--ink))}
-.g-row .main{overflow-wrap:anywhere}
 
 /* the tiles, each with its own beach-towel color; a to-do list's tile is wide and shows today's score */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:var(--gap)}
@@ -143,7 +128,7 @@ h1 span{color:var(--coral)}
 @media (max-width:350px){ .num{font-size:1.45rem} .kicker{letter-spacing:.12em} }
 @media (prefers-color-scheme:dark){ .dusk{opacity:.3} }
 @media (prefers-reduced-motion:reduce){ .scene *,.orn svg,.meter i{animation:none!important;transition:none!important} }
-@media print{ .hero,.block,.door{box-shadow:none} }
+@media print{ .hero,.door{box-shadow:none} }
 </style>
 </head>
 <body>
@@ -156,7 +141,6 @@ h1 span{color:var(--coral)}
   <symbol id="i-star" viewBox="0 0 24 24"><path class="t" d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.800-5.200 2.800 1-5.800-4.300-4.100 5.900-.9z"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path class="t" d="M5.5 10.5V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7.5L12 5z"/><path d="M3 11.5l9-7.5 9 7.5M10 20v-4.5h4V20"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect class="t" x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path class="d" d="M12 14.8h.01"/></symbol>
-  <symbol id="i-go" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol>
   <!-- the hibiscus -->
   <symbol id="s-flower" viewBox="0 0 48 48">
     <path class="f-l" d="M24 27C14 24 6 28 2 38c10 3 19-1 22-11zM24 27c10-3 18 1 22 11c-10 3-19-1-22-11z"/>
@@ -212,11 +196,6 @@ h1 span{color:var(--coral)}
   <p class="status" id="sync-status"></p>
   <div class="orn" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#s-flower"/></svg></div>
 
-  <section class="block" aria-labelledby="glance-h">
-    <div class="sec-head"><h2 id="glance-h">Today at a glance</h2></div>
-    <div class="glance" id="glance"></div>
-  </section>
-
   <nav class="cards" id="doors" aria-label="Family pages"></nav>
 
   <p class="foot">This page only shows things: nothing can be changed here, and anyone who has its address can see it. <span id="hq-version"></span></p>
@@ -226,8 +205,7 @@ h1 span{color:var(--coral)}
 <script>
 (() => {
   const C = window.HQ_CONFIG || {};
-  const API = String(C.api || '').trim();                       // the Apps Script web app shared with the meals site
-  const MEALS = String(C.meals || '').replace(/\/*$/, '/');     // the meals site; its week.json feeds "Today at a glance"
+  const API = String(C.api || '').trim();                       // the family Apps Script web app (the meals site uses the same one)
   const connected = () => /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(API);
   const ZONE = 'America/New_York';                              // the to-do lists live by New York's calendar
   const UNITS = ['day', 'week', 'month', 'year'];
@@ -243,9 +221,8 @@ h1 span{color:var(--coral)}
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
 
-  let S = store.get('hq:state', {ticks: []});                   // prep check-offs, last copy from the Sheet
+  let S = store.get('hq:state', {ticks: []});                   // check-offs, last copy from the Sheet (a tally tile counts them)
   if (!S || !Array.isArray(S.ticks)) S = {ticks: []};
-  let W = null;                                                 // this week's meal plan, read from the meals site
   let BARS = store.get('hq:bars', {});                          // today's score for each to-do list, last copy
   if (!BARS || typeof BARS !== 'object') BARS = {};
 
@@ -255,13 +232,11 @@ h1 span{color:var(--coral)}
   const today = () => iso(new Date());
   const nice = (s) => new Date(s + 'T12:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
   const isDone = (t) => t.done === true || String(t.done).toUpperCase() === 'TRUE';
-  const shortMeal = (m) => String(m || '').split(' · ')[0];
-  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
   function setStatus(msg, bad) { const s = $('#sync-status'); s.textContent = msg; s.classList.toggle('bad', !!bad); }
   function setDate(d) { $('#kicker').textContent = d.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'}); }
 
-  // ---------- the family Google Sheet: prep check-offs ----------
+  // ---------- the family Google Sheet: check-offs (a tally tile counts them) ----------
   let pulls = 0;
   async function pull() {
     if (!connected()) { setStatus('Not connected to the Google Sheet (check config.js).', true); return; }
@@ -272,42 +247,9 @@ h1 span{color:var(--coral)}
       if (mineNo !== pulls) return;                 // a newer answer is on its way
       S = {ticks: Array.isArray(j.ticks) ? j.ticks : []}; store.set('hq:state', S);
       setStatus('Updated ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}));
-      renderGlance(); paintTally();
+      paintTally();
     } catch (e) {
       setStatus('Couldn’t reach the Google Sheet. Showing the last saved copy.', true);
-    }
-  }
-
-  // ---------- Today at a glance ----------
-  function gRow(href, iconName, cls, label, main, sub) {
-    const a = el('a', 'g-row'); a.href = href;
-    const txt = el('div', 'txt'); txt.append(el('div', 'kick' + (cls ? ' ' + cls : ''), label), el('div', 'main', main));
-    if (sub) txt.append(el('div', 'sub', sub));
-    const go = el('span', 'go'); go.append(icon('go'));
-    a.append(stamp(iconName, cls), txt, go); return a;
-  }
-  function renderGlance() {
-    const box = $('#glance'); box.replaceChildren();
-    const d = today();
-    // dinner and dessert
-    if (W && W.days.some((x) => x[0] === d)) {
-      const dinner = W.plan.find((r) => r.date === d && r.slot === 'Dinner' && r.who === 'Family');
-      const dessert = W.plan.find((r) => r.date === d && r.slot === 'Dessert' && r.who === 'Family');
-      box.append(gRow(MEALS + '#today', 'meals', '', 'Dinner tonight', dinner ? shortMeal(dinner.meal) : 'Nothing planned', dessert ? 'Dessert: ' + shortMeal(dessert.meal) : ''));
-    } else {
-      box.append(gRow(MEALS, 'meals', '', 'Dinner tonight', W ? 'This week’s plan isn’t posted yet' : 'Open the meal plan', W ? 'The site still shows the ' + W.title.replace(/^W/, 'w') : ''));
-    }
-    // the next prep session, with how much of it is checked off
-    if (W) {
-      const sessions = [];
-      W.prep.forEach((p) => { let s = sessions.find((x) => x.name === p.session && x.date === p.date); if (!s) sessions.push(s = {name: p.session, date: p.date, ids: []}); s.ids.push(p.id); });
-      const next = sessions.filter((s) => s.date >= d).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-      if (next) {
-        const list = 'prep:' + W.week_start;
-        const done = S.ticks.filter((t) => t.list === list && next.ids.includes(String(t.item)) && isDone(t)).length;
-        box.append(gRow(MEALS + '#prep', 'prep', '', next.date === d ? 'Prep today' : 'Next prep', next.name,
-          nice(next.date) + ' · ' + plural(next.ids.length, 'task', 'tasks') + (done ? ', ' + done + ' done' : '')));
-      }
     }
   }
 
@@ -486,8 +428,7 @@ h1 span{color:var(--coral)}
   // ---------- start ----------
   setDate(new Date());
   if (C.version) $('#hq-version').textContent = 'Version ' + C.version + '.';
-  renderDoors(); renderGlance(); pull(); scoreLists();
-  if (MEALS !== '/') fetch(MEALS + 'data/week.json', {cache: 'no-cache'}).then((r) => (r.ok ? r.json() : null)).then((w) => { if (w && Array.isArray(w.plan) && Array.isArray(w.prep)) { W = w; renderGlance(); } }).catch(() => {});
+  renderDoors(); pull(); scoreLists();
 })();
 </script>
 </body>
