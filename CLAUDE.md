@@ -1,6 +1,6 @@
 # Family HQ — notes for any AI or person working on it
 
-The Family HQ is our family's home page. It is a quick snapshot and a launch pad: today at a glance, then a tile for each of the family's other pages (the meal planner, the nanny tracker and the three to-do lists), with today's score on each to-do tile. Nothing is typed or changed on this page. It is published with GitHub Pages at `https://calvinproulx-ai.github.io/family-hq/`.
+The Family HQ is our family's home page. It is a launch pad with a quick snapshot: under the header it goes straight to a tile for each of the family's other pages (the meal planner, the nanny tracker and the three to-do lists), with today's score on each to-do tile. Nothing is typed or changed on this page. It is published with GitHub Pages at `https://calvinproulx-ai.github.io/family-hq/`.
 
 The file is named `CLAUDE.md` so it matches the meals repository. It is the guide for every assistant, whichever one you are, and `AGENTS.md` points here.
 
@@ -18,7 +18,7 @@ Calvin and his wife both work on this, each with their own AI assistant, and bot
 | File | What it is |
 |---|---|
 | `index.html` | The whole page: HTML, CSS and JS in one file. Nothing to build |
-| `config.js` | The web app address, the meals site address, the tiles (and which ones show a score) and the version |
+| `config.js` | The web app address, the tiles (and which ones show a score) and the version |
 | `README.md` | A short description for people |
 | `AGENTS.md` | One line that sends other assistants to this file |
 | `mischief/index.html` | The sealed file: a one-season page for the parents, on its own address (`/family-hq/mischief/`). See "The sealed file" |
@@ -26,9 +26,7 @@ Calvin and his wife both work on this, each with their own AI assistant, and bot
 ## What is on the page
 
 - **Header.** A drawn beach scene (the sun on the water, a sandbar with two palms, an umbrella, a ball and a starfish, a sailboat, a green island with a striped lighthouse, waves) over a strip of sand with today's date and the title. Then a line that says when the page last heard from the Sheet, and a hibiscus.
-- **Today at a glance.** Two rows, each a link:
-  - *Dinner tonight* and dessert, read from the meals site's `data/week.json` (`plan` rows with `who: "Family"` and `slot: "Dinner"` or `"Dessert"` for today's date). If today is outside the posted week, the row says the plan isn't posted yet.
-  - *Prep today* or *Next prep*: the first prep session dated today or later in `week.json`, with how many of its tasks are checked (from the Sheet's `Ticks`, list `prep:<week_start>`).
+- **No "Today at a glance".** Until 2026.12.09.1 a green panel here showed tonight's dinner and the next prep session, read from the meals site. Calvin had it removed on Dec 9, 2026 ("Go right to the tiles"). Don't bring it back, and don't put anything else between the header and the tiles, unless he asks. The page no longer reads anything from the meals site.
 - **Tiles.** One for each entry in `cards` in `config.js` (now Meal planning, Nanny tracker, the sealed tile "Mischief Dept." through Dec 31, 2026, Family To Do, Tay To Do and Thermo To Do; each of those pages has a "Family HQ" button back to this one). Icons available: `meals`, `nanny`, `tasks`, `prep`, `link`, `star`, `home`, `lock`. A card may have `from` and `until` (New York dates): outside them the tile is not shown, and an open page adds or drops it by itself when the day changes.
 - **A tally on a tile.** A card with `tally: {list, first, days}` is wide and shows "3/14", a striped bar and one line of status ("First night: Fri, Dec 11", "Tonight's job is waiting", "Tonight's job is done", "Last day. Nothing to do tonight.", "All wrapped up"). It counts check-offs the page already has from `?hq=1`: one item named `d<date>` for each of `days` days from `first`, each ticked the evening before its day. It never reads or shows a word from the list behind it, and it never takes "Needs you most".
 - **Today's score on a to-do tile.** A tile whose card has `bar` is wide and shows the percent done today, a bar, "4 of 14 done today", and "Needs you most" on the list with the smallest share done. See "The scores" below.
@@ -38,10 +36,10 @@ Calvin and his wife both work on this, each with their own AI assistant, and bot
 
 The page only reads. It never sends a change anywhere.
 
-- `GET <api>?hq=1` on the family web app returns `{ok, hq: true, ticks: [...], ...}`. The page uses `ticks` for the prep row. (The script still sends `tasks` and `links` and still accepts the `task` and `link` actions; the tabs are kept, nothing uses them.) The script's code is `apps-script/Code.gs` **in the `family-meals` repository**; change it there, never here.
+- `GET <api>?hq=1` on the family web app returns `{ok, hq: true, ticks: [...], ...}`. The page uses `ticks` only for a tally tile. (The script still sends `tasks` and `links` and still accepts the `task` and `link` actions; the tabs are kept, nothing uses them.) The script's code is `apps-script/Code.gs` **in the `family-meals` repository**; change it there, never here.
 - `GET <api>?plan=family` and `?plan=thermo` return those two lists as `{ok, plan, items: [{id, json}]}`.
 - Tay To Do's list is in a Sheet of its own, set up by Taylor's assistant. The HQ fetches the Tay To Do page (same web address, so the browser allows it), finds the web app address and the access key that page holds, and asks for the list the same way that page does (`POST {key, action: "read"}`). The address and key are **not** copied into this repository. If the Tay To Do page changes how it syncs, `readTay()` and `fromTay()` here need to follow; until then that one tile says it can't read the list.
-- The last good answers are kept in the browser: `hq:state` (prep check-offs) and `hq:bars` (each list's score with its day). A score from another day is never shown as today's.
+- The last good answers are kept in the browser: `hq:state` (check-offs) and `hq:bars` (each list's score with its day). A score from another day is never shown as today's.
 
 ## The scores
 
@@ -56,7 +54,7 @@ The page only reads. It never sends a change anywhere.
 
 The HQ has its own look, all year, and does not follow the meals site or the seasons. Since 2026.12.08.4 it is an island beach: turquoise water, palm and lagoon greens and warm sand, with coral and a mango-yellow sun for accents. (2026.12.08.3 was navy, gold and teal with a stone fort in the header. Calvin asked for the change the same day because it looked too much like his business website. Don't bring navy and gold, the fort or a compass back.)
 
-- Colors are CSS variables at the top of the style block, with a dark set for night mode. Change colors there. For words: `--ink`, `--muted`, `--title` (the title and date), `--accent` (small labels), `--green` (the percent) and `--coral` ("HQ" and "Needs you most"); each is 4.5:1 or better on its background, except the large "HQ". For decoration only, never for small words: `--aqua`, `--aqua2`, `--leaf`, `--sun`, `--coral2`, `--sky`. `--panel1` and `--panel2` are the green panel behind "Today at a glance"; `--beach1` and `--beach2` are the sand under the title, and the last wave in the scene is filled with `--beach1` so the water meets the sand.
+- Colors are CSS variables at the top of the style block, with a dark set for night mode. Change colors there. For words: `--ink`, `--muted`, `--title` (the title and date), `--accent` (small labels), `--green` (the percent) and `--coral` ("HQ" and "Needs you most"); each is 4.5:1 or better on its background, except the large "HQ". For decoration only, never for small words: `--aqua`, `--aqua2`, `--leaf`, `--sun`, `--coral2`, `--sky`. `--beach1` and `--beach2` are the sand under the title, and the last wave in the scene is filled with `--beach1` so the water meets the sand.
 - Each tile takes the next color in turn for its top edge and icon (`--edge`: coral, sun, leaf, aqua, sky). A finished list's bar runs from green to sun yellow. The list that needs you most gets a coral ring.
 - The header scene is one SVG drawn for this page. The sun's rays turn, the boat bobs, the palms sway and the waves roll; `prefers-reduced-motion` stops all of it. On a wide screen only the lower part of the scene shows, so keep what matters below the middle. In night mode a dark wash (`.dusk`) sits over the scene. Every drawing here is our own: don't add logos or artwork from any company or from anyone's logo designs.
 - Typefaces: Fraunces for headings and Instrument Sans for text, from Google Fonts.
@@ -65,7 +63,7 @@ The HQ has its own look, all year, and does not follow the meals site or the sea
 
 ## Check before publishing
 
-With stand-ins for the web app, the meals site and the Tay To Do page (never the real ones), and made-up lists:
+With stand-ins for the web app and the Tay To Do page (never the real ones), and made-up lists:
 
 1. Each to-do tile shows the same "N of M" as that list's own page shows for the same list, for a list with open, finished, skipped, repeating and daily entries.
 2. A tick made on a list shows on the HQ within a minute.
