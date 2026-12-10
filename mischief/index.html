@@ -153,7 +153,16 @@ input:checked~.sn{color:var(--muted);text-decoration:line-through}
 .wrapup svg{width:min(280px,80%)}
 .wrapup h2{margin:0;font:800 32px/1.1 var(--round);letter-spacing:0;text-transform:none;color:#fff}
 .wrapup p{margin:0;color:var(--mint)}
-#printbox{display:none}
+/* the print room: each page is a picture, so it prints and shares the same from every device */
+.proom{position:fixed;inset:0;z-index:55;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--night);padding:0 12px calc(24px + env(safe-area-inset-bottom,0px))}
+.pr-bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;background:var(--night)}
+.pr-bar .btn{border-color:var(--snow);background:none;color:var(--snow)}
+.pr-bar .btn.go{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.pr-bar .btn:disabled{opacity:.45}
+#pr-msg{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--mint)}
+.pr-acts{display:flex;gap:8px}
+.pr-tip{max-width:560px;margin:0 auto 12px;font-size:13px;color:var(--mint);text-align:center}
+#pr-pages img{display:block;width:100%;max-width:560px;height:auto;margin:0 auto 14px;border-radius:6px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 @keyframes m-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
 @keyframes m-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 @keyframes m-break{to{transform:scale(1.6) rotate(24deg);opacity:0}}
@@ -173,13 +182,14 @@ input:checked~.sn{color:var(--muted);text-decoration:line-through}
 @media (max-height:620px){.cover{padding-top:6px;gap:5px}.seal{width:70px;height:70px}.ask{margin-top:4px}.ans{height:46px;line-height:42px}.pad{gap:8px}.pad button{height:48px}}
 @media (max-width:359px){.doors{gap:4px}.door b{font-size:15px}.pad{grid-template-columns:repeat(3,60px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@page{margin:.4in}
 @media print{
   body{background:#fff;color:#000}
-  body>*:not(#printbox){display:none!important}
-  #printbox{display:block}
-  .pn{break-inside:avoid;margin:0 0 20pt}
-  .pn-lab{margin:0 0 3pt;font:8pt/1.2 sans-serif;color:#999}
-  .pn-card{border:1.5pt dashed #999;border-radius:10pt;padding:14pt 16pt;font:14pt/1.5 Georgia,"Times New Roman",serif;white-space:pre-wrap;color:#000}
+  body>*:not(#proom){display:none!important}
+  .proom{position:static;overflow:visible;background:none;padding:0}
+  .pr-bar,.pr-tip{display:none!important}
+  #pr-pages img{width:auto;height:auto;max-width:100%;max-height:9.6in;margin:0 auto;border-radius:0;box-shadow:none;break-after:page;break-inside:avoid}
+  #pr-pages img:last-child{break-after:auto}
 }
 </style>
 </head>
@@ -235,12 +245,16 @@ input:checked~.sn{color:var(--muted);text-decoration:line-through}
   <div class="acts"><button type="submit" class="btn go" id="e-save">Save</button><button type="button" class="btn" id="e-cancel">Cancel</button></div>
 </form></div>
 <div class="wrapup" id="wrapup" hidden></div>
-<div id="printbox"></div>
+<div class="proom" id="proom" hidden role="dialog" aria-modal="true" aria-label="Notes ready to print">
+  <div class="pr-bar"><button type="button" class="btn" id="pr-close">Close</button><span id="pr-msg" aria-live="polite"></span><span class="pr-acts"><button type="button" class="btn go" id="pr-print" disabled>Print</button><button type="button" class="btn" id="pr-share" hidden>Share</button><button type="button" class="btn" id="pr-save" hidden>Save pictures</button></span></div>
+  <p class="pr-tip" id="pr-tip"></p>
+  <div id="pr-pages"></div>
+</div>
 
 <script>
 (() => {
   'use strict';
-  const VERSION = '2026.12.09.1';
+  const VERSION = '2026.12.09.2';
   const API = String((window.HQ_CONFIG || {}).api || '');
   const PLAN = 'elves', LIST = 'elves:2026-12-12';      // where the words and the check-offs are kept in the family Sheet
   const ZONE = 'America/New_York';
@@ -519,12 +533,122 @@ input:checked~.sn{color:var(--muted);text-decoration:line-through}
     }
     const was = btn.textContent; btn.textContent = ok ? 'Copied' : 'Couldn’t copy'; setTimeout(() => { btn.textContent = was; }, 1600);
   }
-  function printNotes(days) {
-    const box = $('#printbox'); box.replaceChildren();
-    days.filter((d) => d.note).forEach((d) => { const p = el('div', 'pn'); p.append(el('div', 'pn-lab', md(d.date) + ' · cut along the dashes'), el('div', 'pn-card', d.note)); box.append(p); });
-    if (box.children.length) window.print();
+  // ---------- printing ----------
+  // Each page is drawn as a picture (a Letter page at 200 dots to the inch), shown first, then printed or shared.
+  // A picture prints the same from every browser, and on a phone it can go through Share when Print is not offered
+  // (a page opened from a Home Screen icon often cannot print at all). The drawings are this page's own, painted from its SVG.
+  const PW = 1700, PH = 2200, SERIF = 'Georgia, "Times New Roman", serif', SANS = 'ui-rounded, "Avenir Next", "Segoe UI", system-ui, sans-serif';
+  const HALF = {w: 1480, h: 900, k: 1, max: 46, min: 34}, FULL = {w: 1480, h: 1930, k: 1.25, max: 60, min: 18};
+  let roomJob = 0, roomUrls = [], roomFiles = [];
+  const rr = (p, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); };
+  // paints one of the page's inline drawings onto a canvas (the small part of SVG they use: g, path, circle, ellipse, rect)
+  function paintSvg(ctx, node, inh) {
+    for (const n of node.children) {
+      const a = (k) => n.getAttribute(k), num = (k) => Number(a(k) || 0), st = Object.assign({}, inh);
+      ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-dasharray'].forEach((k) => { if (a(k) != null) st[k] = a(k); });
+      ctx.save();
+      const mv = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(a('transform') || ''); if (mv) ctx.translate(+mv[1], +mv[2]);
+      if (a('opacity') != null) ctx.globalAlpha *= Number(a('opacity'));
+      const tag = n.tagName.toLowerCase(); let p = null;
+      if (tag === 'g') paintSvg(ctx, n, st);
+      else if (tag === 'path') p = new Path2D(a('d'));
+      else if (tag === 'circle') { p = new Path2D(); p.arc(num('cx'), num('cy'), num('r'), 0, 7); }
+      else if (tag === 'ellipse') { p = new Path2D(); p.ellipse(num('cx'), num('cy'), num('rx'), num('ry'), 0, 0, 7); }
+      else if (tag === 'rect') { p = new Path2D(); rr(p, num('x'), num('y'), num('width'), num('height'), num('rx')); }
+      if (p) {
+        if (st.fill !== 'none') { ctx.fillStyle = st.fill || '#000'; ctx.fill(p); }
+        if (st.stroke && st.stroke !== 'none') { ctx.strokeStyle = st.stroke; ctx.lineWidth = Number(st['stroke-width'] || 1); ctx.lineCap = st['stroke-linecap'] || 'butt'; ctx.setLineDash(st['stroke-dasharray'] ? st['stroke-dasharray'].split(/[ ,]+/).map(Number) : []); ctx.stroke(p); }
+      }
+      ctx.restore();
+    }
   }
-  window.addEventListener('afterprint', () => $('#printbox').replaceChildren());
+  // the note's own line breaks are kept; long lines are folded at spaces; null is an empty line
+  function wrapNote(ctx, text, width) {
+    const out = [];
+    String(text).replace(/\r/g, '').split('\n').forEach((para) => {
+      if (!para.trim()) { out.push(null); return; }
+      let line = '';
+      para.trim().split(/\s+/).forEach((w) => {
+        while (w.length > 1 && ctx.measureText(w).width > width) { let n = w.length - 1; while (n > 1 && ctx.measureText(w.slice(0, n)).width > width) n--; if (line) { out.push(line); line = ''; } out.push(w.slice(0, n)); w = w.slice(n); }
+        const t = line ? line + ' ' + w : w;
+        if (line && ctx.measureText(t).width > width) { out.push(line); line = w; } else line = t;
+      });
+      out.push(line);
+    });
+    while (out.length && out[out.length - 1] == null) out.pop();
+    return out;
+  }
+  // the largest type, from max down to min, at which the note fits the space
+  function fitNote(ctx, text, w, h, max, min) {
+    let r = null;
+    for (let px = max; px >= min; px -= 2) {
+      ctx.font = px + 'px ' + SERIF;
+      const lines = wrapNote(ctx, text, w), lh = Math.round(px * 1.42), tall = lines.reduce((s, l) => s + (l == null ? lh * 0.55 : lh), 0);
+      r = {px, lines, lh, tall, ok: tall <= h};
+      if (r.ok) break;
+    }
+    return r;
+  }
+  const fitCard = (ctx, note, c) => fitNote(ctx, note, c.w - 188, c.h - 34 - Math.round(190 * c.k) - Math.round(34 * c.k) - Math.round(52 * c.k), c.max, c.min);
+  const spacedWidth = (ctx, t, gap) => [...t].reduce((s, c) => s + ctx.measureText(c).width + gap, -gap);
+  function spaced(ctx, t, cx, y, gap) { let x = cx - spacedWidth(ctx, t, gap) / 2; for (const c of t) { ctx.fillText(c, x, y); x += ctx.measureText(c).width + gap; } }
+  // one note as a card: a striped border, the two helpers and the heading the Sheet gives, the note, a seal on the bottom edge
+  function drawCard(ctx, d, x, y, w, h, k, fit) {
+    const B = 24, cx = x + w / 2, m = P.meta || {}, HH = Math.round(190 * k), yR = y + B + HH - 14, e = 2.2 * k;
+    const band = new Path2D(); rr(band, x, y, w, h, 44); rr(band, x + B, y + B, w - 2 * B, h - 2 * B, 22);
+    ctx.save(); ctx.clip(band, 'evenodd'); ctx.fillStyle = '#C8323C'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 13; ctx.setLineDash([]); ctx.beginPath(); for (let i = -h; i < w + 10; i += 38) { ctx.moveTo(x + i, y + h + 5); ctx.lineTo(x + i + h + 10, y - 5); } ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = '#9E1F2B'; ctx.lineWidth = 3;
+    let o = new Path2D(); rr(o, x, y, w, h, 44); ctx.stroke(o); o = new Path2D(); rr(o, x + B, y + B, w - 2 * B, h - 2 * B, 22); ctx.stroke(o);
+    [['.e1', x + B + 46 + 30 * e], ['.e2', x + w - B - 46 - 30 * e]].forEach(([sel, ex]) => { const g = document.querySelector('#crest ' + sel); if (!g) return; ctx.save(); ctx.translate(ex, yR - 18 * e - 1); ctx.scale(e, e); paintSvg(ctx, g, {}); ctx.restore(); });
+    const between = w - 2 * (B + 46 + 64 * e), dept = str(m.dept, 120).toUpperCase(), tag = str(m.tag, 200);
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    if (dept) { let px = Math.round(30 * k); const gap = 5 * k; do { ctx.font = '700 ' + px + 'px ' + SANS; px -= 2; } while (px > 12 && spacedWidth(ctx, dept, gap) > between); ctx.fillStyle = '#9E1F2B'; spaced(ctx, dept, cx, y + B + (tag ? 0.44 : 0.56) * HH, gap); }
+    if (tag) { let px = Math.round(30 * k); ctx.textAlign = 'center'; do { ctx.font = 'italic ' + px + 'px ' + SERIF; px -= 2; } while (px > 12 && ctx.measureText(tag).width > between); ctx.fillStyle = '#1E7A55'; ctx.fillText(tag, cx, y + B + (dept ? 0.7 : 0.58) * HH); ctx.textAlign = 'left'; }
+    ctx.strokeStyle = '#F2B33D'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + B + 46, yR); ctx.lineTo(x + w - B - 46, yR); ctx.stroke(); ctx.lineCap = 'butt';
+    const tx = x + B + 70, top = yR + Math.round(34 * k), boxH = y + h - B - Math.round(52 * k) - top;
+    ctx.font = fit.px + 'px ' + SERIF; ctx.fillStyle = '#2B2118';
+    let ty = top + Math.max(0, (boxH - fit.tall) * 0.38) + fit.px;
+    fit.lines.forEach((l) => { if (l == null) { ty += fit.lh * 0.55; return; } ctx.fillText(l, tx, ty); ty += fit.lh; });
+    for (let i = 0; i < 12; i++) { const sx = (i % 2 ? x + w - B - 54 : x + B + 16) + (i * 23 % 34), sy = top + 20 + (i >> 1) * (boxH - 40) / 5 + (i * 17 % 26); ctx.save(); ctx.translate(sx, sy); ctx.rotate((i * 53 % 180) * Math.PI / 180); ctx.fillStyle = SPR[i % 5]; const s = new Path2D(); rr(s, -11, -3.5, 22, 7, 3.5); ctx.fill(s); ctx.restore(); }
+    const seal = document.querySelector('.seal'); if (seal) { const sc = 1.7 * k; ctx.save(); ctx.translate(cx, y + h - 12); ctx.rotate(-0.14); ctx.scale(sc, sc); ctx.translate(-32, -32); paintSvg(ctx, seal, {}); ctx.restore(); }
+    ctx.font = '600 24px ' + SANS; ctx.fillStyle = '#8A8A8A'; ctx.fillText(md(d.date), x + 6, y - 16);       // which morning; outside the card, cut away
+  }
+  function closeRoom() {
+    roomJob++; roomUrls.forEach((u) => URL.revokeObjectURL(u)); roomUrls = []; roomFiles = [];
+    $('#pr-pages').replaceChildren(); $('#pr-msg').textContent = ''; $('#pr-tip').textContent = ''; $('#proom').hidden = true;
+  }
+  async function openRoom(days) {
+    days = days.filter((d) => d.note); if (!days.length || !opened) return;
+    closeRoom(); const job = roomJob, list = $('#pr-pages');
+    $('#proom').hidden = false; $('#pr-print').disabled = true; $('#pr-share').hidden = true; $('#pr-save').hidden = true; $('#proom').scrollTop = 0; $('#pr-close').focus();
+    const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; const ctx = cv.getContext('2d');
+    // short notes go two to a page; a note too long for half a page gets a page of its own
+    const pages = []; let half = null;
+    days.forEach((d) => { const f = fitCard(ctx, d.note, HALF); if (!f.ok) pages.push([{d, c: FULL, f: fitCard(ctx, d.note, FULL)}]); else if (half) { half.push({d, c: HALF, f}); half = null; } else pages.push(half = [{d, c: HALF, f}]); });
+    for (let i = 0; i < pages.length; i++) {
+      $('#pr-msg').textContent = 'Making page ' + (i + 1) + ' of ' + pages.length + '…';
+      const pg = pages[i], full = pg[0].c === FULL;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH);
+      pg.forEach((it, j) => drawCard(ctx, it.d, 110, full ? 130 : 110 + j * 1100, it.c.w, it.c.h, it.c.k, it.f));
+      if (!full) { ctx.strokeStyle = '#B5B5B5'; ctx.lineWidth = 2; ctx.setLineDash([14, 12]); ctx.beginPath(); ctx.moveTo(50, PH / 2); ctx.lineTo(PW - 50, PH / 2); ctx.stroke(); ctx.setLineDash([]); }
+      const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+      if (job !== roomJob || !blob) return;                        // closed or hidden while it was being made
+      const url = URL.createObjectURL(blob), img = el('img'); roomUrls.push(url);
+      const name = (days.length === 1 ? 'note-' + md(days[0].date) : 'notes-page-' + (i + 1)).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+      try { roomFiles.push(new File([blob], name, {type: 'image/png'})); } catch {}
+      img.alt = 'Page ' + (i + 1) + ' of ' + pages.length; img.dataset.dates = pg.map((it) => it.d.date).join(','); img.dataset.kind = full ? 'full' : 'half'; img.src = url; list.append(img);
+    }
+    let can = false; try { can = roomFiles.length === pages.length && !!navigator.share && !!navigator.canShare && navigator.canShare({files: roomFiles}); } catch {}
+    $('#pr-msg').textContent = pages.length === 1 ? '1 page' : pages.length + ' pages';
+    $('#pr-print').disabled = false; $('#pr-share').hidden = !can; $('#pr-save').hidden = can;
+    $('#pr-tip').textContent = can ? 'On a phone, if Print doesn’t open: tap Share, then Print. Or press and hold a page to save it.' : 'If Print doesn’t open, save the pictures and print them from there.';
+  }
+  $('#pr-close').addEventListener('click', closeRoom);
+  $('#pr-print').addEventListener('click', () => window.print());
+  $('#pr-share').addEventListener('click', () => { if (roomFiles.length) navigator.share({files: roomFiles}).catch(() => {}); });
+  $('#pr-save').addEventListener('click', () => roomUrls.forEach((u, i) => setTimeout(() => { const a = el('a'); a.href = u; a.download = roomFiles[i] ? roomFiles[i].name : 'note-' + (i + 1) + '.png'; document.body.append(a); a.click(); a.remove(); }, i * 400)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#proom').hidden) closeRoom(); });
 
   // ---------- editing one night ----------
   let editDate = '';
@@ -559,9 +683,9 @@ input:checked~.sn{color:var(--muted);text-decoration:line-through}
     render(); pullPlan(); pullTicks();
   }
   function hide() {
-    opened = false; stampOpen(false); closeEdit(); $('#wrapup').hidden = true; $('#wrapup').replaceChildren();
+    opened = false; stampOpen(false); closeEdit(); closeRoom(); $('#wrapup').hidden = true; $('#wrapup').replaceChildren();
     $('#file').hidden = true; $('#lock').hidden = true;
-    ['#tonight', '#doors', '#supplies', '#files', '#printbox'].forEach((s) => $(s).replaceChildren());
+    ['#tonight', '#doors', '#supplies', '#files'].forEach((s) => $(s).replaceChildren());
     ['#dept', '#title', '#tag', '#dates', '#status', '#mcount'].forEach((s) => { $(s).textContent = ''; });
     openDate = ''; topSig = ''; ask(); $('#hint').textContent = ''; $('#cover').hidden = false; window.scrollTo(0, 0);
   }
@@ -594,9 +718,9 @@ input:checked~.sn{color:var(--muted);text-decoration:line-through}
     const d = e.target.closest('.door'); if (d) { go(d.dataset.d); return; }
     const a = e.target.closest('[data-act]'); if (!a) return;
     const day = dayOf(a.closest('.mf').dataset.d); if (!day) return;
-    if (a.dataset.act === 'copy') copy(day.note, a); else if (a.dataset.act === 'print') printNotes([day]); else openEdit(day.date);
+    if (a.dataset.act === 'copy') copy(day.note, a); else if (a.dataset.act === 'print') openRoom([day]); else openEdit(day.date);
   });
-  $('#printall').addEventListener('click', () => printNotes(P.days));
+  $('#printall').addEventListener('click', () => openRoom(P.days));
 
   // ---------- start ----------
   $('#ver').textContent = 'Version ' + VERSION;
