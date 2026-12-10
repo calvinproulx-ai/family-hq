@@ -1,7 +1,7 @@
 // Family HQ settings. This is the only file to change when an address changes or a new card is wanted.
 window.HQ_CONFIG = {
   // Raise this every time anything in this repository is published: the date, then a counter. It shows at the foot of the page.
-  version: "2026.12.09.2",
+  version: "2026.12.09.3",
   // The Google Apps Script web app the page reads from (ends in /exec): the to-do lists and the check-offs a tally tile counts. It is the same one the meals site uses.
   api: "https://script.google.com/macros/s/AKfycbyBN5lKj6bcXyeeNwbVkoERxZgcKDamEs_sM326OLiIuretNV1XspGPi3Uz30X0zn15KQ/exec",
   // The tiles. They come right after the header. To add a tile, add a line. Icons: meals, nanny, tasks, prep, link, star, home, lock.
