@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family goals</title>
+<meta name="description" content="How far along each area of the family goals is. Counts only.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFF6E0; --card:#FFFEF8; --line:#EADFBE; --ink:#16342B; --muted:#55695F;
+  --accent:#0E7C7B; --green:#17754F; --title:#0B5B4B; --aqua:#2CC4C1; --sun:#FFC94A; --coral:#C8432D;
+  --track:rgba(14,124,123,.14); --radius:16px;
+  --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{--paper:#0E2A24; --card:#143A31; --line:#245247; --ink:#EAF5EF; --muted:#A9C6BA;
+        --accent:#58B09C; --title:#BFE6D6; --track:rgba(88,176,156,.2); color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);
+     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(--title)}
+.sub{color:var(--muted);font-size:.9rem;margin:4px 0 0}
+.back{display:inline-block;margin:0 0 14px;color:var(--accent);text-decoration:none;font-weight:500}
+.back:hover{text-decoration:underline}
+.boards{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.boards button{font:600 .82rem/1 var(--sans);padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+               background:var(--card);color:var(--ink);cursor:pointer;min-height:38px}
+.boards button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.boards button:disabled{opacity:.42;cursor:default}
+.years{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.years button{font:500 .78rem/1 var(--sans);padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+              background:transparent;color:var(--muted);cursor:pointer;min-height:34px}
+.years button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:16px 0}
+.tot{display:flex;align-items:baseline;gap:10px}
+.tot b{font-family:var(--serif);font-size:2rem;font-weight:500;color:var(--title)}
+.tot span{color:var(--muted);font-size:.9rem}
+.meter{height:10px;border-radius:999px;background:var(--track);overflow:hidden;margin:10px 0 2px}
+.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--aqua));transition:width .4s ease}
+.row{padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row .a{font-weight:600}
+.row .n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.88rem;white-space:nowrap}
+.row.done .n{color:var(--green);font-weight:600}
+.row.behind .a::after{content:"needs you most";margin-left:8px;font:600 .64rem/1 var(--sans);letter-spacing:.07em;
+  text-transform:uppercase;color:var(--coral);vertical-align:middle}
+.note{color:var(--muted);font-size:.82rem;margin:14px 0 0}
+.sheet{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:999px;background:var(--accent);color:#fff;
+       text-decoration:none;font-weight:600;font-size:.9rem;min-height:42px}
+.empty{color:var(--muted);padding:8px 0}
+.err{color:var(--coral)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">&larr; Family HQ</a>
+  <h1>Family goals</h1>
+  <p class="sub">How far along each area is. This page shows counts only &mdash; the goals themselves stay in the sheet.</p>
+
+  <div class="boards" id="boards"></div>
+  <div class="years" id="years"></div>
+
+  <div class="card">
+    <div class="tot"><b id="tot">&mdash;</b><span id="totsay">Loading&hellip;</span></div>
+    <div class="meter" id="totmeter" role="img" aria-label="Loading"><i style="width:0"></i></div>
+    <div id="areas"></div>
+  </div>
+
+  <a class="sheet" id="sheet" href="#" target="_blank" rel="noopener">Open the sheet</a>
+  <p class="note" id="note"></p>
+</div>
+<script src="../config.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const C = (window.HQ_CONFIG || {});
+  const API = String(C.api || '');
+  const SHEET = String(C.goalsSheet || '');
+  let GOALS = [], board = '', year = null, failed = false;
+
+  const boards = () => [...new Set(GOALS.map((g) => g.board))];
+  const years = (b) => [...new Set(GOALS.filter((g) => g.board === b).map((g) => g.year))].sort((a, c) => c - a);
+  const rows = (b, y) => GOALS.filter((g) => g.board === b && g.year === y);
+
+  // Only numbers and an area label are ever accepted from the service. If a future change to the script put a goal's
+  // words in the reply, they would be dropped right here rather than reaching the page.
+  async function load() {
+    if (!/^https:\/\/script\.google\.com\//.test(API)) { failed = true; return paint(); }
+    try {
+      const j = await fetch(API + '?goals=1&t=' + Date.now(), {cache: 'no-store'}).then((r) => r.json());
+      if (!j || !j.ok || !Array.isArray(j.goals)) throw new Error('bad');
+      GOALS = j.goals.filter((g) => g && typeof g.board === 'string' && typeof g.area === 'string' &&
+          Number.isFinite(Number(g.year)) && Number.isInteger(g.done) && Number.isInteger(g.total) && g.total > 0)
+        .map((g) => ({board: String(g.board).slice(0, 20), year: Number(g.year),
+                      area: String(g.area).slice(0, 40), done: Math.max(0, Math.min(g.done, g.total)), total: g.total}));
+    } catch (e) { failed = true; }
+    const want = new URLSearchParams(location.search).get('board');
+    board = boards().includes(want) ? want : boards()[0] || '';
+    year = years(board)[0] ?? null;
+    paint();
+  }
+
+  function paint() {
+    const bb = $('#boards'); bb.replaceChildren();
+    boards().forEach((b) => {
+      const btn = el('button', null, b);
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', b === board ? 'true' : 'false');
+      btn.addEventListener('click', () => { board = b; year = years(b)[0] ?? null; paint(); });
+      bb.append(btn);
+    });
+    const yb = $('#years'); yb.replaceChildren();
+    years(board).forEach((y) => {
+      const btn = el('button', null, String(y));
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', y === year ? 'true' : 'false');
+      btn.addEventListener('click', () => { year = y; paint(); });
+      yb.append(btn);
+    });
+
+    const list = rows(board, year);
+    const done = list.reduce((n, g) => n + g.done, 0), total = list.reduce((n, g) => n + g.total, 0);
+    const behind = list.filter((g) => g.done < g.total)
+      .sort((x, y2) => (x.done / x.total) - (y2.done / y2.total) || (y2.total - y2.done) - (x.total - x.done))[0];
+
+    $('#tot').textContent = total ? done + ' / ' + total : '—';
+    $('#totsay').textContent = failed && !GOALS.length ? 'Could not read the sheet just now.'
+      : !total ? 'Nothing set down yet.'
+      : done === total ? 'every one of them done' : 'goals done so far in ' + year;
+    $('#totsay').classList.toggle('err', failed && !GOALS.length);
+    const m = $('#totmeter');
+    m.firstElementChild.style.width = (total ? 100 * done / total : 0).toFixed(1) + '%';
+    m.setAttribute('aria-label', total ? board + ' ' + year + ': ' + done + ' of ' + total + ' goals done' : 'No goals yet');
+
+    const box = $('#areas'); box.replaceChildren();
+    if (!list.length) {
+      box.append(el('p', 'empty', failed && !GOALS.length
+        ? 'The sheet could not be reached. Try again in a moment.'
+        : 'Add goals to the sheet and the areas will appear here.'));
+    }
+    list.slice().sort((a, b2) => a.area.localeCompare(b2.area)).forEach((g) => {
+      const r = el('div', 'row');
+      if (g.done === g.total) r.classList.add('done');
+      if (behind && g.area === behind.area && list.length > 1) r.classList.add('behind');
+      const t = el('div', 't');
+      t.append(el('span', 'a', g.area), el('span', 'n', g.done + ' of ' + g.total));
+      const bar = el('div', 'meter');
+      const fill = el('i'); fill.style.width = (100 * g.done / g.total).toFixed(1) + '%';
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', g.area + ': ' + g.done + ' of ' + g.total + ' done');
+      bar.append(fill);
+      r.append(t, bar);
+      box.append(r);
+    });
+
+    const sheet = $('#sheet');
+    if (SHEET) { sheet.href = SHEET; sheet.hidden = false; } else { sheet.hidden = true; }
+    $('#note').textContent = 'The wording of each goal lives in the sheet, which only the two of us can open. '
+      + 'This page is given the numbers and the area names, and nothing else.';
+  }
+
+  load();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+})();
+</script>
+</body>
+</html>
