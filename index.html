@@ -120,6 +120,9 @@ h1 span{color:var(--coral)}
 .door.focus{box-shadow:0 0 0 2.5px var(--coral2),0 3px 10px var(--shade)}
 .door.done .meter i{background:linear-gradient(90deg,var(--leaf),var(--sun))}
 .door.off .num{color:var(--muted);font-size:1.2rem}
+.door.goals{--edge:#2E7D6B}
+.door.goals .meter i{background:linear-gradient(90deg,#2E7D6B,#58B09C)}
+.door.goals .yr{font:600 .68rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .door.tally{--edge:#C8323C}
 .door.tally .meter i{background:repeating-linear-gradient(135deg,#fff 0 6px,#C8323C 6px 12px)}
 .door.tally.wait .cnt{color:var(--coral);font-weight:600}
@@ -225,6 +228,8 @@ h1 span{color:var(--coral)}
   if (!S || !Array.isArray(S.ticks)) S = {ticks: []};
   let BARS = store.get('hq:bars', {});                          // today's score for each to-do list, last copy
   if (!BARS || typeof BARS !== 'object') BARS = {};
+  let GOALS = store.get('hq:goals', []);                        // goal counts per board, year and area. Numbers only: the
+  if (!Array.isArray(GOALS)) GOALS = [];                        // wording never leaves the Sheet, so none of it is ever here.
 
   // ---------- small helpers ----------
   const pad = (n) => String(n).padStart(2, '0');
@@ -362,11 +367,35 @@ h1 span{color:var(--coral)}
     store.set('hq:bars', BARS); paintBars();
   }
 
+  // The goals service answers counts only - board, year, area, done, total - and never a goal's words.
+  // Anything else in the reply is dropped here as well, so a future change to the script cannot leak text onto this page.
+  async function readGoals() {
+    if (!connected()) return;
+    try {
+      const j = await fetch(API + '?goals=1&t=' + Date.now(), {cache: 'no-store'}).then((r) => r.json());
+      if (!j || !j.ok || !Array.isArray(j.goals)) return;
+      GOALS = j.goals.filter((g) => g && typeof g.board === 'string' && typeof g.area === 'string' &&
+          Number.isFinite(Number(g.year)) && Number.isInteger(g.done) && Number.isInteger(g.total) && g.total > 0)
+        .map((g) => ({board: String(g.board).slice(0, 20), year: Number(g.year),
+                      area: String(g.area).slice(0, 40), done: Math.max(0, g.done), total: g.total}));
+      store.set('hq:goals', GOALS);
+    } catch (e) { /* keep the last counts */ }
+    paintGoals();
+  }
+  const goalRows = (board, year) => GOALS.filter((g) => g.board === board && g.year === year);
+  // A board shows the first year in its list that has any goals, so a tile set to [2027, 2026] shows last year
+  // while the new boards are still empty and moves on by itself once they are filled in.
+  function goalYear(c) {
+    const years = Array.isArray(c.goals.years) ? c.goals.years : [c.goals.year];
+    for (const y of years) if (goalRows(c.goals.board, Number(y)).length) return Number(y);
+    return null;
+  }
+
   // ---------- the tiles ----------
-  const tiles = [], tallies = [];
+  const tiles = [], tallies = [], goalTiles = [];
   let doorsDay = '';
   function renderDoors() {
-    const box = $('#doors'); box.replaceChildren(); tiles.length = 0; tallies.length = 0; doorsDay = nyToday();
+    const box = $('#doors'); box.replaceChildren(); tiles.length = 0; tallies.length = 0; goalTiles.length = 0; doorsDay = nyToday();
     cards().forEach((c) => {
       const a = el('a', 'door'); a.href = c.url;
       const tx = el('div', 'tx'); tx.append(el('div', 'ttl', c.title || ''), el('div', 'txt', c.text || ''));
@@ -376,6 +405,12 @@ h1 span{color:var(--coral)}
         const cnt = el('div', 'cnt'); cnt.append(t.say, el('span', 'flag', 'Needs you most'));
         t.meter.setAttribute('role', 'img'); t.meter.append(t.fill);
         a.classList.add('list'); a.append(t.num, t.meter, cnt); tiles.push(t);
+      } else if (c.goals && typeof c.goals.board === 'string') {
+        const t = {c, a, num: el('b', 'num'), meter: el('div', 'meter'), fill: el('i'), say: el('span'), yr: el('span', 'yr')};
+        const cnt = el('div', 'cnt'); cnt.append(t.say, t.yr);
+        t.meter.setAttribute('role', 'img'); t.meter.append(t.fill);
+        a.classList.add('list', 'goals'); a.append(t.num, t.meter, cnt); goalTiles.push(t);
+        a.hidden = true;                      // stays out of the way until there is something to show
       } else if (c.tally && typeof c.tally.list === 'string' && isDay(c.tally.first) && c.tally.days >= 1) {
         const t = {c, a, num: el('b', 'num'), meter: el('div', 'meter'), fill: el('i'), say: el('span')};
         const cnt = el('div', 'cnt'); cnt.append(t.say);
@@ -385,7 +420,27 @@ h1 span{color:var(--coral)}
       box.append(a);
     });
     box.hidden = !box.children.length;
-    paintBars(); paintTally();
+    paintBars(); paintTally(); paintGoals();
+  }
+
+  // Counts and an area name. No goal is ever named here, because the page never receives one.
+  function paintGoals() {
+    goalTiles.forEach((t) => {
+      const year = goalYear(t.c);
+      t.a.hidden = year === null;
+      if (year === null) return;
+      const rows = goalRows(t.c.goals.board, year);
+      const done = rows.reduce((n, g) => n + g.done, 0), total = rows.reduce((n, g) => n + g.total, 0);
+      const behind = rows.filter((g) => g.done < g.total)
+        .sort((x, y) => (x.done / x.total) - (y.done / y.total) || (y.total - y.done) - (x.total - x.done))[0];
+      t.num.textContent = done + '/' + total;
+      t.fill.style.width = (total ? 100 * done / total : 0).toFixed(1) + '%';
+      t.a.classList.toggle('done', total > 0 && done === total);
+      t.say.textContent = done === total ? 'Every one of them done' : behind ? behind.area + ' needs you most' : '';
+      t.yr.textContent = String(year);
+      t.meter.setAttribute('aria-label', t.c.title + ': ' + done + ' of ' + total + ' goals done in ' + year +
+        (done === total ? '.' : behind ? '. ' + behind.area + ' needs you most.' : '.'));
+    });
   }
   // A tally tile counts check-offs the page already has: one item "d<date>" per day, for `days` days from `first`.
   // Each one is ticked the evening before its day, so "tonight's job" is tomorrow's item. The tile shows no words from the list.
@@ -421,14 +476,14 @@ h1 span{color:var(--coral)}
   }
 
   // ---------- wiring ----------
-  function refresh() { if (document.visibilityState === 'visible') { setDate(new Date()); if (nyToday() !== doorsDay) renderDoors(); else paintTally(); pull(); scoreLists(); } }
+  function refresh() { if (document.visibilityState === 'visible') { setDate(new Date()); if (nyToday() !== doorsDay) renderDoors(); else paintTally(); pull(); scoreLists(); readGoals(); } }
   document.addEventListener('visibilitychange', refresh);
   setInterval(refresh, 60000);
 
   // ---------- start ----------
   setDate(new Date());
   if (C.version) $('#hq-version').textContent = 'Version ' + C.version + '.';
-  renderDoors(); pull(); scoreLists();
+  renderDoors(); pull(); scoreLists(); readGoals();
 })();
 </script>
 </body>
