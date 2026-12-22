@@ -56,6 +56,13 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
 .note{color:var(--muted);font-size:.82rem;margin:14px 0 0}
 .sheet{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:999px;background:var(--accent);color:#fff;
        text-decoration:none;font-weight:600;font-size:.9rem;min-height:42px}
+.gitems{list-style:none;margin:8px 0 2px;padding:0}
+.gitems li{display:flex;gap:9px;align-items:baseline;padding:4px 0;font-size:.92rem}
+.gitems .tick{flex:0 0 auto;width:1em;color:var(--muted);font-weight:600}
+.gitems li.yes .tick{color:var(--green)}
+.gitems li.yes span:last-child{color:var(--muted);text-decoration:line-through}
+.warn{margin:16px 0 0;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--coral);
+      border-radius:10px;color:var(--muted);font-size:.84rem;background:var(--card)}
 .empty{color:var(--muted);padding:8px 0}
 .err{color:var(--coral)}
 </style>
@@ -98,12 +105,14 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
   async function load() {
     if (!/^https:\/\/script\.google\.com\//.test(API)) { failed = true; return paint(); }
     try {
-      const j = await fetch(API + '?goals=1&t=' + Date.now(), {cache: 'no-store'}).then((r) => r.json());
+      const j = await fetch(API + '?goals=1&words=1&t=' + Date.now(), {cache: 'no-store'}).then((r) => r.json());
       if (!j || !j.ok || !Array.isArray(j.goals)) throw new Error('bad');
       GOALS = j.goals.filter((g) => g && typeof g.board === 'string' && typeof g.area === 'string' &&
           Number.isFinite(Number(g.year)) && Number.isInteger(g.done) && Number.isInteger(g.total) && g.total > 0)
         .map((g) => ({board: String(g.board).slice(0, 20), year: Number(g.year),
-                      area: String(g.area).slice(0, 40), done: Math.max(0, Math.min(g.done, g.total)), total: g.total}));
+                      area: String(g.area).slice(0, 40), done: Math.max(0, Math.min(g.done, g.total)), total: g.total,
+                      items: Array.isArray(g.items) ? g.items.filter((x) => x && typeof x.goal === 'string')
+                        .map((x) => ({goal: String(x.goal).slice(0, 160), done: x.done === true})) : null}));
     } catch (e) { failed = true; }
     const want = new URLSearchParams(location.search).get('board');
     board = boards().includes(want) ? want : boards()[0] || '';
@@ -161,13 +170,30 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
       bar.setAttribute('aria-label', g.area + ': ' + g.done + ' of ' + g.total + ' done');
       bar.append(fill);
       r.append(t, bar);
+      if (g.items && g.items.length) {
+        const ul = el('ul', 'gitems');
+        g.items.forEach((x) => { const li = el('li'); if (x.done) li.classList.add('yes');
+          li.append(el('span', 'tick', x.done ? '\u2713' : '\u25cb'), el('span', null, x.goal)); ul.append(li); });
+        r.append(ul);
+      }
       box.append(r);
     });
 
     const sheet = $('#sheet');
     if (SHEET) { sheet.href = SHEET; sheet.hidden = false; } else { sheet.hidden = true; }
-    $('#note').textContent = 'The wording of each goal lives in the sheet, which only the two of us can open. '
-      + 'This page is given the numbers and the area names, and nothing else.';
+    const showsWords = list.some((g) => g.items && g.items.length);
+    $('#note').textContent = showsWords
+      ? 'Tick a goal off in the sheet; this page only reads.'
+      : 'This board shows counts only \u2014 its goals stay in the sheet, which only we can open.';
+    const sub = document.querySelector('.sub');
+    if (sub) sub.textContent = showsWords
+      ? 'Every goal, by area. Ticking happens in the sheet.'
+      : 'How far along each area is. This board shows counts only.';
+    let warn = document.querySelector('#public-warn');
+    if (showsWords && !warn) { warn = el('div', 'warn'); warn.id = 'public-warn';
+      warn.textContent = 'This page is a public web address. Anyone who has the link, including the nanny from the Family HQ, can read everything on it.';
+      $('#note').after(warn); }
+    if (warn) warn.hidden = !showsWords;
   }
 
   load();
