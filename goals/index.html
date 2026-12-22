@@ -67,6 +67,24 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
 .gitems li.yes .tick{color:var(--green)}
 .gitems li.yes .gtext{color:var(--muted);text-decoration:line-through}
 .gitems li.busy button{opacity:.5}
+.editbar{display:flex;justify-content:flex-end;margin:0 0 10px}
+.editbar button{font:600 .78rem/1 var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+      background:var(--card);color:var(--muted);cursor:pointer}
+.editbar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ged{padding:6px 0 2px}
+.ged input{width:100%;box-sizing:border-box;font:inherit;font-size:.92rem;padding:9px 10px;border-radius:9px;
+      border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.ged input + input{margin-top:6px}
+.ged .btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.ged .btns button{width:auto;min-height:0;font:600 .78rem/1 var(--sans);padding:10px 14px;border-radius:999px;
+      border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ged .btns .go{background:var(--accent);border-color:var(--accent);color:#fff}
+.ged .btns .del{color:var(--coral)}
+.ged .btns .del.sure{background:var(--coral);border-color:var(--coral);color:#fff}
+.ged .btns button[disabled]{opacity:.5;cursor:default}
+.addrow button{display:block;width:100%;min-height:40px;padding:8px 6px;margin:0;border:0;background:none;
+      text-align:left;font:600 .86rem/1.3 var(--sans);color:var(--accent);cursor:pointer;border-radius:9px}
+.addrow button:active{background:var(--track)}
 .warn{margin:16px 0 0;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--coral);
       border-radius:10px;color:var(--muted);font-size:.84rem;background:var(--card)}
 .empty{color:var(--muted);padding:8px 0}
@@ -103,6 +121,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
   let GOALS = [], board = '', year = null, failed = false;
 
   let WORDED = [], busy = new Set(), saying = '';
+  let editing = false, openEdit = null, openAdd = null, confirmDel = null, saving = false;
 
   // Only numbers, an area label and -- for a board the script says may show them -- the goals themselves are
   // kept. Anything else in the reply is dropped here rather than reaching the page.
@@ -157,6 +176,82 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
     busy.delete(key); saying = note; paint();
   }
 
+  // Add, reword or remove a goal. No guessing here: the reply is the whole state, so the page always ends up
+  // showing what the sheet actually holds.
+  async function post(body) {
+    if (saving) return false;
+    saving = true; saying = ''; paint();
+    let note = '', won = false;
+    try {
+      const j = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+                                  body: JSON.stringify(body)}).then((r) => r.json());
+      if (j && j.ok) { adopt(j); won = true; }
+      else {
+        note = j && j.error === 'moved' ? 'That goal has changed in the sheet. Reloading.'
+             : j && j.error === 'full' ? 'The sheet is full \u2014 remove a goal before adding another.'
+             : 'Could not save that.';
+        await load();
+      }
+    } catch (e) { note = 'Could not reach the sheet. Nothing was saved.'; }
+    saving = false; saying = note;
+    return won;
+  }
+
+  const btn = (label, cls, fn) => { const b = el('button', cls, label); b.type = 'button';
+    if (saving) b.disabled = true; else b.addEventListener('click', fn); return b; };
+
+  // The row that opens when a goal is tapped in edit mode: reword it, remove it, or back out.
+  function goalForm(g, i, x) {
+    const key = g.board + '|' + g.year + '|' + g.area + '|' + i;
+    const box = el('div', 'ged');
+    const inp = el('input');
+    inp.type = 'text'; inp.value = x.goal; inp.maxLength = 160; inp.setAttribute('aria-label', 'Reword this goal');
+    const row = el('div', 'btns');
+    const save = async () => {
+      const text = inp.value.replace(/\s+/g, ' ').trim();
+      if (!text) { saying = 'A goal needs some words.'; return paint(); }
+      if (text === x.goal) { openEdit = null; return paint(); }
+      if (await post({action: 'goalEdit', op: 'edit', board: g.board, year: String(g.year), area: g.area,
+                      i: i, goal: x.goal, text: text})) openEdit = null;
+      paint();
+    };
+    row.append(btn('Save', 'go', save));
+    row.append(btn(confirmDel === key ? 'Really remove it?' : 'Remove', 'del' + (confirmDel === key ? ' sure' : ''), async () => {
+      if (confirmDel !== key) { confirmDel = key; return paint(); }
+      confirmDel = null;
+      if (await post({action: 'goalEdit', op: 'delete', board: g.board, year: String(g.year), area: g.area,
+                      i: i, goal: x.goal})) openEdit = null;
+      paint();
+    }));
+    row.append(btn('Cancel', null, () => { openEdit = null; confirmDel = null; paint(); }));
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } });
+    box.append(inp, row);
+    setTimeout(() => inp.focus(), 0);
+    return box;
+  }
+
+  // "Add a goal" at the foot of an area, and "New area" at the foot of the list.
+  function addForm(g) {
+    const box = el('div', 'ged');
+    const area = el('input'), inp = el('input');
+    if (!g) { area.type = 'text'; area.placeholder = 'Area, e.g. Garden'; area.maxLength = 40;
+              area.setAttribute('aria-label', 'Name of the new area'); box.append(area); }
+    inp.type = 'text'; inp.placeholder = 'The goal'; inp.maxLength = 160; inp.setAttribute('aria-label', 'The new goal');
+    const row = el('div', 'btns');
+    const save = async () => {
+      const text = inp.value.replace(/\s+/g, ' ').trim();
+      const where = g ? g.area : area.value.replace(/\s+/g, ' ').trim();
+      if (!text || !where) { saying = g ? 'A goal needs some words.' : 'The area and the goal both need words.'; return paint(); }
+      if (await post({action: 'goalEdit', op: 'add', board: board, year: String(year), area: where, text: text})) openAdd = null;
+      paint();
+    };
+    row.append(btn('Add', 'go', save), btn('Cancel', null, () => { openAdd = null; paint(); }));
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } });
+    box.append(inp, row);
+    setTimeout(() => (g ? inp : area).focus(), 0);
+    return box;
+  }
+
   function paint() {
     const bb = $('#boards'); bb.replaceChildren();
     boards().forEach((b) => {
@@ -174,6 +269,19 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
       btn.addEventListener('click', () => { year = y; saying = ''; paint(); });
       yb.append(btn);
     });
+
+    let bar = document.querySelector('#editbar');
+    if (!bar) { bar = el('div', 'editbar'); bar.id = 'editbar'; $('#years').after(bar); }
+    bar.replaceChildren();
+    const mine = WORDED.includes(board) && rows(board, year).some((g) => g.items && g.items.length);
+    bar.hidden = !mine;
+    if (mine) {
+      const t = el('button', null, editing ? 'Done editing' : 'Edit the list');
+      t.type = 'button';
+      t.setAttribute('aria-pressed', editing ? 'true' : 'false');
+      t.addEventListener('click', () => { editing = !editing; openEdit = openAdd = confirmDel = null; saying = ''; paint(); });
+      bar.append(t);
+    } else { editing = false; }
 
     const list = rows(board, year);
     const done = list.reduce((n, g) => n + g.done, 0), total = list.reduce((n, g) => n + g.total, 0);
@@ -211,30 +319,54 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
         const ul = el('ul', 'gitems');
         const can = WORDED.includes(g.board);
         g.items.forEach((x, i) => {
+          const key = g.board + '|' + g.year + '|' + g.area + '|' + i;
           const li = el('li'); if (x.done) li.classList.add('yes');
+          if (editing && can && openEdit === key) { li.append(goalForm(g, i, x)); ul.append(li); return; }
           const b = el('button');
           b.type = 'button';
           b.setAttribute('aria-pressed', x.done ? 'true' : 'false');
           b.append(el('span', 'tick', x.done ? '\u2713' : '\u25cb'), el('span', 'gtext', x.goal));
-          if (can) { b.addEventListener('click', () => tick(g, i)); } else { b.disabled = true; }
-          if (busy.has(g.board + '|' + g.year + '|' + g.area + '|' + i)) li.classList.add('busy');
+          if (!can) b.disabled = true;
+          else if (editing) b.addEventListener('click', () => { openEdit = key; openAdd = confirmDel = null; saying = ''; paint(); });
+          else b.addEventListener('click', () => tick(g, i));
+          if (busy.has(key)) li.classList.add('busy');
           li.append(b); ul.append(li);
         });
+        if (editing && can) {
+          const li = el('li', 'addrow');
+          const where = g.board + '|' + g.year + '|' + g.area;
+          if (openAdd === where) li.append(addForm(g));
+          else { const a = el('button', null, '+ Add a goal to ' + g.area); a.type = 'button';
+                 a.addEventListener('click', () => { openAdd = where; openEdit = confirmDel = null; saying = ''; paint(); });
+                 li.append(a); }
+          ul.append(li);
+        }
         r.append(ul);
       }
       box.append(r);
     });
 
+    if (editing && WORDED.includes(board)) {
+      const foot = el('div', 'row addrow');
+      if (openAdd === '__new__') foot.append(addForm(null));
+      else { const a = el('button', null, '+ Add a goal in a new area'); a.type = 'button';
+             a.addEventListener('click', () => { openAdd = '__new__'; openEdit = confirmDel = null; saying = ''; paint(); });
+             foot.append(a); }
+      box.append(foot);
+    }
+
     const sheet = $('#sheet');
     if (SHEET) { sheet.href = SHEET; sheet.hidden = false; } else { sheet.hidden = true; }
     const showsWords = list.some((g) => g.items && g.items.length);
-    $('#note').textContent = saying ? saying : showsWords
+    $('#note').textContent = saying ? saying : showsWords && editing
+      ? 'Tap a goal to reword or remove it. Tap Done editing to go back to ticking.'
+      : showsWords
       ? 'Tap a goal to tick it off. It saves straight to the sheet.'
       : 'This board shows counts only \u2014 its goals stay in the sheet, which only we can open.';
     $('#note').classList.toggle('err', !!saying);
     const sub = document.querySelector('.sub');
     if (sub) sub.textContent = showsWords
-      ? 'Every goal, by area. Tap one to tick it off.'
+      ? (editing ? 'Every goal, by area. Add, reword or remove them.' : 'Every goal, by area. Tap one to tick it off.')
       : 'How far along each area is. This board shows counts only.';
     let warn = document.querySelector('#public-warn');
     if (showsWords && !warn) { warn = el('div', 'warn'); warn.id = 'public-warn';
@@ -244,7 +376,8 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
   }
 
   load();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !openEdit && !openAdd && !saving) load(); });
 })();
 </script>
 </body>
