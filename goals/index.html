@@ -75,7 +75,14 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
 .years button{font:600 .78rem/1 var(--sans);padding:8px 13px;border-radius:999px;cursor:pointer;min-height:36px;
               border:2px dashed rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:var(--onsea)}
 .years button[aria-pressed=true]{background:var(--sun);border:2px solid var(--sun);color:#51370A}
-.editbar{display:flex;justify-content:flex-end;margin:12px 0 2px}
+.editbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px}
+.sync{display:inline-flex;align-items:center;gap:7px;margin:0;font:600 .8rem/1 var(--sans);color:var(--onsea);
+      text-shadow:0 1px 6px rgba(3,38,58,.55)}
+.sync .led{width:9px;height:9px;border-radius:50%;background:var(--sun);flex:0 0 auto}
+.sync.busy .led{animation:blink 1s ease-in-out infinite}
+.sync.ok .led{background:var(--mint)}
+.sync.off .led{background:var(--coral)}
+@keyframes blink{0%,100%{opacity:1} 50%{opacity:.25}}
 .editbar button{font:600 .78rem/1 var(--sans);padding:10px 15px;border-radius:999px;cursor:pointer;
       border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:var(--onsea)}
 .editbar button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#51370A}
@@ -171,7 +178,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
       background:rgba(6,40,60,.45);border:2px solid rgba(255,255,255,.22);border-left:5px solid var(--coral)}
 .empty{color:var(--muted);padding:8px 0}
 @media (prefers-reduced-motion: reduce){
-  .orb,.waves .w1,.waves .w2,.bub,.sail,.gitems li.pop .tick,.gitems li.pop::before{animation:none}
+  .orb,.waves .w1,.waves .w2,.bub,.sail,.gitems li.pop .tick,.gitems li.pop::before,.sync.busy .led{animation:none}
   .meter i,.sail{transition:none}
 }
 </style>
@@ -229,6 +236,32 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
 
   let WORDED = [], busy = new Set(), saying = '';
   let editing = false, openEdit = null, openAdd = null, confirmDel = null, saving = false, justTicked = null;
+  // What is typed lives here, not in the input, so a repaint never throws it away.
+  let draft = null, draftArea = null, syncState = '', syncAt = 0;
+
+  // The goal an open editor belongs to, found again from the list as it stands now.
+  const findOpen = () => {
+    if (!openEdit) return null;
+    const p = openEdit.split('|'), i = Number(p[p.length - 1]);
+    const g = GOALS.find((x) => x.board === p[0] && String(x.year) === p[1] && x.area === p.slice(2, -1).join('|'));
+    return g && g.items && g.items[i] ? {g: g, i: i, x: g.items[i]} : null;
+  };
+
+  // Going anywhere else with something half typed saves it first, the way the other planners keep every change.
+  // Cancel is the only way to throw it away, and it clears the draft before it calls this.
+  async function flush() {
+    const typed = draft === null ? null : draft.replace(/\s+/g, ' ').trim();
+    const o = findOpen();
+    if (o && typed && typed !== o.x.goal) {
+      await post({action: 'goalEdit', op: 'edit', board: o.g.board, year: String(o.g.year), area: o.g.area,
+                  i: o.i, goal: o.x.goal, text: typed});
+    } else if (!o && openAdd && typed) {
+      const where = openAdd === '__new__' ? String(draftArea || '').replace(/\s+/g, ' ').trim()
+                                          : openAdd.split('|').slice(2).join('|');
+      if (where) await post({action: 'goalEdit', op: 'add', board: board, year: String(year), area: where, text: typed});
+    }
+    openEdit = null; openAdd = null; confirmDel = null; draft = null; draftArea = null;
+  }
 
   // Only numbers, an area label and -- for a board the script says may show them -- the goals themselves are
   // kept. Anything else in the reply is dropped here rather than reaching the page.
@@ -275,7 +308,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
     const key = g.board + '|' + g.year + '|' + g.area + '|' + i;
     if (busy.has(key) || !WORDED.includes(g.board)) return;
     const it = g.items[i], want = !it.done;
-    busy.add(key); saying = '';
+    busy.add(key); saying = ''; syncState = 'busy';
     it.done = want; g.done = Math.max(0, Math.min(g.done + (want ? 1 : -1), g.total));
     paint();
     let note = '';
@@ -289,14 +322,15 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
       note = 'Could not reach the sheet. That tick was not saved.';
       it.done = !want; g.done = Math.max(0, Math.min(g.done + (want ? -1 : 1), g.total));
     }
-    busy.delete(key); saying = note; justTicked = want && !note ? key : null; paint(); justTicked = null;
+    busy.delete(key); saying = note; syncState = note ? 'off' : 'ok'; if (!note) syncAt = Date.now();
+    justTicked = want && !note ? key : null; paint(); justTicked = null;
   }
 
   // Add, reword or remove a goal. No guessing here: the reply is the whole state, so the page always ends up
   // showing what the sheet actually holds.
   async function post(body) {
     if (saving) return false;
-    saving = true; saying = ''; paint();
+    saving = true; saying = ''; syncState = 'busy'; paint();
     let note = '', won = false;
     try {
       const j = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=UTF-8'},
@@ -309,7 +343,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
         await load();
       }
     } catch (e) { note = 'Could not reach the sheet. Nothing was saved.'; }
-    saving = false; saying = note;
+    saving = false; saying = note; syncState = won ? 'ok' : 'off'; if (won) syncAt = Date.now();
     return won;
   }
 
@@ -321,25 +355,36 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
     const key = g.board + '|' + g.year + '|' + g.area + '|' + i;
     const box = el('div', 'ged');
     const inp = el('input');
-    inp.type = 'text'; inp.value = x.goal; inp.maxLength = 160; inp.setAttribute('aria-label', 'Reword this goal');
+    inp.type = 'text'; inp.value = draft === null ? x.goal : draft; inp.maxLength = 160;
+    inp.setAttribute('aria-label', 'Reword this goal');
+    inp.addEventListener('input', () => { draft = inp.value; });
     const row = el('div', 'btns');
     const save = async () => {
       const text = inp.value.replace(/\s+/g, ' ').trim();
       if (!text) { saying = 'A goal needs some words.'; return paint(); }
-      if (text === x.goal) { openEdit = null; return paint(); }
+      if (text === x.goal) { draft = null; openEdit = null; return paint(); }
       if (await post({action: 'goalEdit', op: 'edit', board: g.board, year: String(g.year), area: g.area,
-                      i: i, goal: x.goal, text: text})) openEdit = null;
+                      i: i, goal: x.goal, text: text})) { draft = null; openEdit = null; }
+      else {
+        // Refused, and the list has been read again. Find the same goal by its wording and point the open box at
+        // it, because the place it had may now belong to a different goal -- saving against that would rewrite
+        // the wrong row. If it has gone altogether, say so rather than leave a box aimed at nothing.
+        const g2 = GOALS.find((q) => q.board === g.board && q.year === g.year && q.area === g.area);
+        const j = g2 && g2.items ? g2.items.findIndex((q) => q.goal === x.goal) : -1;
+        if (j >= 0) openEdit = g.board + '|' + g.year + '|' + g.area + '|' + j;
+        else { draft = null; openEdit = null; saying = 'That goal is no longer in the sheet, so nothing was saved.'; }
+      }
       paint();
     };
     row.append(btn('Save', 'go', save));
     row.append(btn(confirmDel === key ? 'Really remove it?' : 'Remove', 'del' + (confirmDel === key ? ' sure' : ''), async () => {
       if (confirmDel !== key) { confirmDel = key; return paint(); }
-      confirmDel = null;
+      confirmDel = null; draft = null;
       if (await post({action: 'goalEdit', op: 'delete', board: g.board, year: String(g.year), area: g.area,
                       i: i, goal: x.goal})) openEdit = null;
       paint();
     }));
-    row.append(btn('Cancel', null, () => { openEdit = null; confirmDel = null; paint(); }));
+    row.append(btn('Cancel', null, () => { draft = null; openEdit = null; confirmDel = null; paint(); }));
     inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } });
     box.append(inp, row);
     setTimeout(() => inp.focus(), 0);
@@ -351,17 +396,22 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
     const box = el('div', 'ged');
     const area = el('input'), inp = el('input');
     if (!g) { area.type = 'text'; area.placeholder = 'Area, e.g. Garden'; area.maxLength = 40;
+              area.value = draftArea === null ? '' : draftArea;
+              area.addEventListener('input', () => { draftArea = area.value; });
               area.setAttribute('aria-label', 'Name of the new area'); box.append(area); }
     inp.type = 'text'; inp.placeholder = 'The goal'; inp.maxLength = 160; inp.setAttribute('aria-label', 'The new goal');
+    inp.value = draft === null ? '' : draft;
+    inp.addEventListener('input', () => { draft = inp.value; });
     const row = el('div', 'btns');
     const save = async () => {
       const text = inp.value.replace(/\s+/g, ' ').trim();
       const where = g ? g.area : area.value.replace(/\s+/g, ' ').trim();
       if (!text || !where) { saying = g ? 'A goal needs some words.' : 'The area and the goal both need words.'; return paint(); }
-      if (await post({action: 'goalEdit', op: 'add', board: board, year: String(year), area: where, text: text})) openAdd = null;
+      if (await post({action: 'goalEdit', op: 'add', board: board, year: String(year), area: where, text: text}))
+        { draft = null; draftArea = null; openAdd = null; }
       paint();
     };
-    row.append(btn('Add', 'go', save), btn('Cancel', null, () => { openAdd = null; paint(); }));
+    row.append(btn('Add', 'go', save), btn('Cancel', null, () => { draft = null; draftArea = null; openAdd = null; paint(); }));
     inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } });
     box.append(inp, row);
     setTimeout(() => (g ? inp : area).focus(), 0);
@@ -374,7 +424,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
       const btn = el('button', null, b);
       btn.type = 'button';
       btn.setAttribute('aria-pressed', b === board ? 'true' : 'false');
-      btn.addEventListener('click', () => { board = b; year = years(b)[0] ?? null; saying = ''; paint(); });
+      btn.addEventListener('click', async () => { await flush(); board = b; year = years(b)[0] ?? null; saying = ''; paint(); });
       bb.append(btn);
     });
     const yb = $('#years'); yb.replaceChildren();
@@ -382,7 +432,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
       const btn = el('button', null, String(y));
       btn.type = 'button';
       btn.setAttribute('aria-pressed', y === year ? 'true' : 'false');
-      btn.addEventListener('click', () => { year = y; saying = ''; paint(); });
+      btn.addEventListener('click', async () => { await flush(); year = y; saying = ''; paint(); });
       yb.append(btn);
     });
 
@@ -395,8 +445,15 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
       const t = el('button', null, editing ? 'Done editing' : 'Edit the list');
       t.type = 'button';
       t.setAttribute('aria-pressed', editing ? 'true' : 'false');
-      t.addEventListener('click', () => { editing = !editing; openEdit = openAdd = confirmDel = null; saying = ''; paint(); });
-      bar.append(t);
+      t.addEventListener('click', async () => { await flush(); editing = !editing; saying = ''; paint(); });
+      const chip = el('p', 'sync ' + (syncState || 'idle'));
+      chip.id = 'sync-chip';
+      chip.append(el('span', 'led'), el('span', null,
+        syncState === 'busy' ? 'Saving\u2026'
+        : syncState === 'ok' ? 'Saved ' + new Date(syncAt).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})
+        : syncState === 'off' ? 'Not saved' : ''));
+      chip.hidden = !syncState;
+      bar.append(chip, t);
     } else { editing = false; }
 
     const list = rows(board, year);
@@ -451,7 +508,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
           b.setAttribute('aria-pressed', x.done ? 'true' : 'false');
           b.append(el('span', 'tick', x.done ? '\u2713' : '\u25cb'), el('span', 'gtext', x.goal));
           if (!can) b.disabled = true;
-          else if (editing) b.addEventListener('click', () => { openEdit = key; openAdd = confirmDel = null; saying = ''; paint(); });
+          else if (editing) b.addEventListener('click', async () => { await flush(); openEdit = key; saying = ''; paint(); });
           else b.addEventListener('click', () => tick(g, i));
           if (busy.has(key)) li.classList.add('busy');
           if (justTicked === key) li.classList.add('pop');
@@ -462,7 +519,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
           const where = g.board + '|' + g.year + '|' + g.area;
           if (openAdd === where) li.append(addForm(g));
           else { const a = el('button', null, '+ Add a goal to ' + g.area); a.type = 'button';
-                 a.addEventListener('click', () => { openAdd = where; openEdit = confirmDel = null; saying = ''; paint(); });
+                 a.addEventListener('click', async () => { await flush(); openAdd = where; saying = ''; paint(); });
                  li.append(a); }
           ul.append(li);
         }
@@ -475,7 +532,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
       const foot = el('div', 'row addrow');
       if (openAdd === '__new__') foot.append(addForm(null));
       else { const a = el('button', null, '+ Add a goal in a new area'); a.type = 'button';
-             a.addEventListener('click', () => { openAdd = '__new__'; openEdit = confirmDel = null; saying = ''; paint(); });
+             a.addEventListener('click', async () => { await flush(); openAdd = '__new__'; saying = ''; paint(); });
              foot.append(a); }
       box.append(foot);
     }
@@ -499,8 +556,9 @@ h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--
   }
 
   load();
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !openEdit && !openAdd && !saving) load(); });
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'hidden') { await flush(); return; }
+    if (!openEdit && !openAdd && !saving) load(); });
 })();
 </script>
 </body>
