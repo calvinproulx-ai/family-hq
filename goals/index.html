@@ -4,109 +4,217 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Family goals</title>
-<meta name="description" content="How far along each area of the family goals is. Counts only.">
+<meta name="description" content="The family goals, by area.">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#BFEBFB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07263A" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#FFF6E0; --card:#FFFEF8; --line:#EADFBE; --ink:#16342B; --muted:#55695F;
-  --accent:#0E7C7B; --green:#17754F; --title:#0B5B4B; --aqua:#2CC4C1; --sun:#FFC94A; --coral:#C8432D;
-  --track:rgba(14,124,123,.14); --radius:16px;
+  --card:#FFFCF3; --line:#E7D5AC; --ink:#0A3146; --muted:#4C6C7C;
+  --sea:#0C7CA6; --aqua:#2CC4C1; --mint:#19B486; --sun:#FFC43D;
+  --coral:#E8512C; --title:#06405E; --onsea:#EAF8FF; --wave:#1E9AC2;
+  --track:rgba(10,49,70,.13); --radius:18px;
   --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sky:linear-gradient(180deg,#DCF4FD 0,#BFEBFB 100px,#8FDBF1 200px,#1E9AC2 262px,#0B6A91 620px,#063E5C 1150px);
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
-  :root{--paper:#0E2A24; --card:#143A31; --line:#245247; --ink:#EAF5EF; --muted:#A9C6BA;
-        --accent:#58B09C; --title:#BFE6D6; --track:rgba(88,176,156,.2); color-scheme:dark}
+  :root{--card:#0E3853; --line:#1B5775; --ink:#E6F5FD; --muted:#9FC3D6;
+        --sea:#49B6D8; --mint:#36D3A4; --coral:#FF7E5B; --title:#CFEBFA; --wave:#0B3F5C;
+        --track:rgba(230,245,253,.14);
+        --sky:linear-gradient(180deg,#041C2E 0,#0A3A58 120px,#0E4C70 215px,#0B3F5C 262px,#06283C 620px,#01121C 1150px);
+        color-scheme:dark}
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);
+html{background:#0B6A91}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);background:var(--sky) fixed;
      padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.wrap{max-width:620px;margin:0 auto;padding:18px 16px 40px}
-h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(--title)}
-.sub{color:var(--muted);font-size:.9rem;margin:4px 0 0}
-.back{display:inline-block;margin:0 0 14px;color:var(--accent);text-decoration:none;font-weight:500}
+.wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:16px 16px 48px}
+
+/* ---- the sky, the sun and the waves that divide it from the sea ---- */
+.hero{position:relative;padding:4px 0 56px}
+.orb{position:absolute;top:-6px;right:2px;width:62px;height:62px;border-radius:50%;
+     background:radial-gradient(circle at 36% 34%,#FFF0B8,var(--sun) 62%,#F6A93B);
+     box-shadow:0 0 0 12px rgba(255,196,61,.18),0 0 34px rgba(255,196,61,.5);animation:bob 7s ease-in-out infinite}
+@media (prefers-color-scheme: dark){
+  .orb{background:radial-gradient(circle at 62% 38%,#FFFDF0 48%,#D8E8F2);box-shadow:0 0 0 12px rgba(220,240,255,.09),0 0 34px rgba(200,230,255,.35)}
+}
+.waves{position:absolute;left:50%;bottom:0;width:100vw;margin-left:-50vw;height:58px;overflow:hidden;pointer-events:none}
+.waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
+.waves .w1{fill:var(--wave);opacity:.95;animation:drift 11s linear infinite}
+.waves .w2{fill:#0B6A91;opacity:.55;animation:drift 17s linear infinite reverse}
+@media (prefers-color-scheme: dark){ .waves .w2{fill:#062A40;opacity:.8} }
+.bub{position:fixed;bottom:-30px;border-radius:50%;pointer-events:none;z-index:0;
+     background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9),rgba(255,255,255,.12) 62%,rgba(255,255,255,.05));
+     animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(0) translateX(0);opacity:0}
+  12%{opacity:.75} 88%{opacity:.5} to{transform:translateY(-105vh) translateX(16px);opacity:0}}
+@keyframes drift{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+@keyframes bob{0%,100%{transform:translateY(0)} 50%{transform:translateY(7px)}}
+@keyframes sail{0%,100%{transform:translate(-50%,0) rotate(-4deg)} 50%{transform:translate(-50%,-4px) rotate(4deg)}}
+@keyframes pop{0%{transform:scale(.4) rotate(-25deg)} 60%{transform:scale(1.35) rotate(8deg)} 100%{transform:scale(1)}}
+@keyframes splash{from{transform:scale(.3);opacity:.6} to{transform:scale(2.6);opacity:0}}
+
+.back{display:inline-block;margin:0 0 10px;color:var(--title);text-decoration:none;font-weight:600;font-size:.92rem}
 .back:hover{text-decoration:underline}
-.boards{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
-.boards button{font:600 .82rem/1 var(--sans);padding:9px 14px;border-radius:999px;border:1px solid var(--line);
-               background:var(--card);color:var(--ink);cursor:pointer;min-height:38px}
-.boards button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:0;color:var(--title);letter-spacing:-.01em}
+.sub{color:var(--title);opacity:.78;font-size:.92rem;margin:5px 0 0;max-width:30em}
+
+/* ---- the board and year buttons ---- */
+.boards{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.boards button{font:600 .82rem/1 var(--sans);padding:10px 16px;border-radius:999px;border:2px solid var(--card);
+               background:var(--card);color:var(--title);cursor:pointer;min-height:40px;
+               box-shadow:0 3px 0 rgba(6,62,92,.22)}
+.boards button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 .boards button:disabled{opacity:.42;cursor:default}
 .years{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
-.years button{font:500 .78rem/1 var(--sans);padding:7px 12px;border-radius:999px;border:1px solid var(--line);
-              background:transparent;color:var(--muted);cursor:pointer;min-height:34px}
-.years button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:16px 0}
-.tot{display:flex;align-items:baseline;gap:10px}
-.tot b{font-family:var(--serif);font-size:2rem;font-weight:500;color:var(--title)}
+.years button{font:600 .78rem/1 var(--sans);padding:8px 13px;border-radius:999px;cursor:pointer;min-height:36px;
+              border:2px dashed rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:var(--onsea)}
+.years button[aria-pressed=true]{background:var(--sun);border:2px solid var(--sun);color:#51370A}
+.editbar{display:flex;justify-content:flex-end;margin:12px 0 2px}
+.editbar button{font:600 .78rem/1 var(--sans);padding:10px 15px;border-radius:999px;cursor:pointer;
+      border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:var(--onsea)}
+.editbar button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#51370A}
+
+/* ---- the big card the whole voyage sits on ---- */
+.card{position:relative;background:var(--card);border:3px solid var(--line);border-radius:var(--radius);
+      padding:16px 14px;margin:14px 0;box-shadow:0 12px 30px rgba(3,38,58,.28)}
+.tot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tot b{font-family:var(--serif);font-size:2.4rem;font-weight:500;color:var(--sea);line-height:1}
 .tot span{color:var(--muted);font-size:.9rem}
-.meter{height:10px;border-radius:999px;background:var(--track);overflow:hidden;margin:10px 0 2px}
-.meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--aqua));transition:width .4s ease}
-.row{padding:11px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
+.meter{position:relative;height:11px;border-radius:999px;background:var(--track);overflow:hidden;margin:10px 0 2px}
+.meter i{display:block;height:100%;border-radius:999px;transition:width .5s cubic-bezier(.3,.8,.4,1);
+         background:linear-gradient(90deg,var(--sea),var(--aqua) 60%,var(--mint))}
+.voyage{height:16px;overflow:visible;margin:22px 0 4px}
+.voyage i{box-shadow:0 0 14px rgba(44,196,193,.5)}
+.sail{position:absolute;top:-19px;width:34px;height:34px;transform:translate(-50%,0);
+      transition:left .5s cubic-bezier(.3,.8,.4,1);animation:sail 3.4s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+
+/* ---- one card per area, each with its own colour and badge ---- */
+.row{position:relative;margin:14px 0;padding:12px 12px 12px 14px;border-radius:14px;
+     background:rgba(10,49,70,.05);border:2px solid rgba(10,49,70,.12)}
+@supports (color: color-mix(in srgb, red 50%, blue)){
+  .row{background:color-mix(in srgb, var(--hue, #0C7CA6) 9%, transparent);
+       border-color:color-mix(in srgb, var(--hue, #0C7CA6) 30%, transparent)}
+}
 .row .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.row .a{font-weight:600}
-.row .n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.88rem;white-space:nowrap}
-.row.done .n{color:var(--green);font-weight:600}
-.row.behind .a::after{content:"needs you most";margin-left:8px;font:600 .64rem/1 var(--sans);letter-spacing:.07em;
-  text-transform:uppercase;color:var(--coral);vertical-align:middle}
-.note{color:var(--muted);font-size:.82rem;margin:14px 0 0}
-.sheet{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:999px;background:var(--accent);color:#fff;
-       text-decoration:none;font-weight:600;font-size:.9rem;min-height:42px}
-.gitems{list-style:none;margin:8px 0 2px;padding:0}
-.gitems li{display:block}
-.gitems button{display:flex;gap:10px;align-items:baseline;width:100%;min-height:40px;padding:8px 6px;
-      margin:0;border:0;background:none;text-align:left;font:inherit;font-size:.92rem;color:inherit;
-      border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gitems button:active{background:var(--track)}
-.gitems button:focus-visible{outline:2px solid var(--green);outline-offset:1px}
-.gitems .tick{flex:0 0 auto;width:1.1em;color:var(--muted);font-weight:600}
-.gitems li.yes .tick{color:var(--green)}
-.gitems li.yes .gtext{color:var(--muted);text-decoration:line-through}
+.row .a{font-weight:700;font-size:1.02rem;color:var(--hue,#0C7CA6)}
+.row .n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.86rem;white-space:nowrap;font-weight:600}
+.row .badge{position:absolute;top:-13px;left:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+            background:var(--hue,#0C7CA6);box-shadow:0 2px 0 rgba(3,38,58,.2)}
+.row .badge svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row .t{margin-top:4px}
+.row .meter i{background:linear-gradient(90deg,var(--hue,#0C7CA6),color-mix(in srgb, var(--hue,#0C7CA6) 45%, #FFFFFF))}
+.row.done{background:color-mix(in srgb, var(--sun) 22%, transparent);border-color:var(--sun)}
+.row.done .n{color:#8A5E06}
+.row.done .n::after{content:" \2691";font-size:1.1em}
+@media (prefers-color-scheme: dark){ .row.done .n{color:var(--sun)} }
+.row.behind .a::after{content:"needs wind";margin-left:8px;font:700 .62rem/1 var(--sans);letter-spacing:.08em;
+  text-transform:uppercase;color:#fff;background:var(--coral);padding:4px 7px;border-radius:999px;vertical-align:middle}
+@media (prefers-color-scheme: dark){
+  .row{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
+}
+@supports (color: color-mix(in srgb, red 50%, blue)){
+  @media (prefers-color-scheme: dark){
+    /* the same hues, lifted off the dark card so they still read */
+    .row{background:color-mix(in srgb, var(--hue,#0C7CA6) 22%, transparent);
+         border-color:color-mix(in srgb, var(--hue,#0C7CA6) 52%, transparent)}
+    .row .a,.gitems .tick{color:color-mix(in srgb, var(--hue,#0C7CA6) 42%, #FFFFFF)}
+    .row .meter i{background:linear-gradient(90deg,color-mix(in srgb,var(--hue,#0C7CA6) 65%,#FFFFFF),
+                                                   color-mix(in srgb,var(--hue,#0C7CA6) 30%,#FFFFFF))}
+    .row.done{background:color-mix(in srgb, var(--sun) 24%, transparent)}
+  }
+}
+
+/* ---- the goals themselves ---- */
+.gitems{list-style:none;margin:9px 0 0;padding:0}
+.gitems li{display:block;position:relative}
+.gitems button{display:flex;gap:11px;align-items:baseline;width:100%;min-height:42px;padding:9px 8px;
+      margin:0;border:0;background:none;text-align:left;font:inherit;font-size:.93rem;color:inherit;
+      border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gitems button:active{background:rgba(10,49,70,.07)}
+.gitems button:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
+.gitems .tick{flex:0 0 auto;width:1.25em;text-align:center;color:var(--hue,#0C7CA6);opacity:.55;font-weight:700}
+.gitems li.yes .tick{color:var(--mint);opacity:1}
+.gitems li.yes .gtext{color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px}
 .gitems li.busy button{opacity:.5}
-.editbar{display:flex;justify-content:flex-end;margin:0 0 10px}
-.editbar button{font:600 .78rem/1 var(--sans);padding:8px 14px;border-radius:999px;border:1px solid var(--line);
-      background:var(--card);color:var(--muted);cursor:pointer}
-.editbar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.ged{padding:6px 0 2px}
-.ged input{width:100%;box-sizing:border-box;font:inherit;font-size:.92rem;padding:9px 10px;border-radius:9px;
-      border:1px solid var(--line);background:var(--paper);color:var(--ink)}
-.ged input + input{margin-top:6px}
-.ged .btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
-.ged .btns button{width:auto;min-height:0;font:600 .78rem/1 var(--sans);padding:10px 14px;border-radius:999px;
-      border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.ged .btns .go{background:var(--accent);border-color:var(--accent);color:#fff}
-.ged .btns .del{color:var(--coral)}
-.ged .btns .del.sure{background:var(--coral);border-color:var(--coral);color:#fff}
+.gitems li.pop .tick{display:inline-block;animation:pop .45s cubic-bezier(.3,1.4,.5,1)}
+.gitems li.pop::before{content:"";position:absolute;left:12px;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;
+  border-radius:50%;border:2px solid var(--mint);animation:splash .6s ease-out forwards;pointer-events:none}
+
+/* ---- adding, rewording, removing ---- */
+.ged{padding:7px 0 3px}
+.ged input{width:100%;box-sizing:border-box;font:inherit;font-size:.93rem;padding:11px 12px;border-radius:11px;
+      border:2px solid var(--line);background:#fff;color:#0A3146}
+@media (prefers-color-scheme: dark){ .ged input{background:#072C44;color:var(--ink)} }
+.ged input + input{margin-top:7px}
+.ged .btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.ged .btns button{width:auto;min-height:0;font:700 .78rem/1 var(--sans);padding:11px 15px;border-radius:999px;
+      border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ged .btns .go{background:var(--sea);border-color:var(--sea);color:#fff}
+.ged .btns .del{color:var(--coral);border-color:var(--coral)}
+.ged .btns .del.sure{background:var(--coral);color:#fff}
 .ged .btns button[disabled]{opacity:.5;cursor:default}
-.addrow button{display:block;width:100%;min-height:40px;padding:8px 6px;margin:0;border:0;background:none;
-      text-align:left;font:600 .86rem/1.3 var(--sans);color:var(--accent);cursor:pointer;border-radius:9px}
-.addrow button:active{background:var(--track)}
-.warn{margin:16px 0 0;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--coral);
-      border-radius:10px;color:var(--muted);font-size:.84rem;background:var(--card)}
+.addrow button{display:block;width:100%;min-height:42px;padding:9px 8px;margin:0;border:0;background:none;
+      text-align:left;font:700 .86rem/1.3 var(--sans);color:var(--sea);cursor:pointer;border-radius:10px}
+.addrow button:active{background:rgba(10,49,70,.07)}
+.row.addrow{background:none;border:2px dashed var(--line);text-align:left;padding:4px 10px}
+
+/* ---- the rest ---- */
+.note{color:var(--onsea);font-size:.85rem;margin:14px 0 0;text-shadow:0 1px 6px rgba(3,38,58,.5)}
+.note.err{color:#FFD9CE;font-weight:600}
+.warn{margin:14px 0 0;padding:12px 14px;border-radius:12px;color:var(--onsea);font-size:.84rem;
+      background:rgba(6,40,60,.45);border:2px solid rgba(255,255,255,.22);border-left:5px solid var(--coral)}
 .empty{color:var(--muted);padding:8px 0}
-.err{color:var(--coral)}
+@media (prefers-reduced-motion: reduce){
+  .orb,.waves .w1,.waves .w2,.bub,.sail,.gitems li.pop .tick,.gitems li.pop::before{animation:none}
+  .meter i,.sail{transition:none}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><path d="M12 7.4V21M6 12H18M4.5 14.5a7.5 7.5 0 0 0 15 0"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5 10.8 10.8 8.5 15.5l4.7-2.3z"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="7"/><path d="M12 1.8v8.4M12 13.8v8.4M1.8 12h8.4M13.8 12h8.4M5.6 5.6l3 3M15.4 15.4l3 3M18.4 5.6l-3 3M8.6 15.4l-3 3"/></symbol>
+  <symbol id="i-light" viewBox="0 0 24 24"><path d="M9 21h6l-1-9h-4zM10 12h4l-.6-4h-2.8zM12 4v1.6M8 6l1.2 1M16 6l-1.2 1M6.5 21h11"/></symbol>
+  <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 1-8-8 8 8 0 0 1 16 0 8 8 0 0 1-8 8zM12 4v16M7 6.5 9.5 20M17 6.5 14.5 20"/></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3.2-5.5 8.5-6.5 12.5-4.8 2.6 1.1 4 3.3 4.5 4.8-.5 1.5-1.9 3.7-4.5 4.8C11 18.5 5.7 17.5 2.5 12z"/><path d="M19.5 12l3.5-3.6v7.2z"/><path d="M7.5 10.6h.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 6.1 6.4.5-4.9 4.2 1.5 6.2L12 16.8 6.4 20l1.5-6.2L3 9.6l6.4-.5z"/></symbol>
+  <symbol id="i-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.3"/><path d="M6 6l3.6 3.6M18 6l-3.6 3.6M6 18l3.6-3.6M18 18l-3.6-3.6"/></symbol>
+  <symbol id="i-boat" viewBox="0 0 24 24"><path d="M11.4 13V3L4.6 13z" fill="#FFFDF4" stroke="#063E5C" stroke-width="1.4" stroke-linejoin="round"/><path d="M12.6 13V5.5L17.6 13z" fill="#E8512C" stroke="#063E5C" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 14.4h18l-2.6 4.2H5.6z" fill="#C8954A" stroke="#063E5C" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+</svg>
+<span class="bub" style="left:8%;width:9px;height:9px;animation-duration:17s;animation-delay:-2s"></span>
+<span class="bub" style="left:23%;width:5px;height:5px;animation-duration:13s;animation-delay:-7s"></span>
+<span class="bub" style="left:41%;width:12px;height:12px;animation-duration:21s;animation-delay:-11s"></span>
+<span class="bub" style="left:58%;width:6px;height:6px;animation-duration:15s;animation-delay:-4s"></span>
+<span class="bub" style="left:72%;width:10px;height:10px;animation-duration:19s;animation-delay:-14s"></span>
+<span class="bub" style="left:88%;width:7px;height:7px;animation-duration:12s;animation-delay:-9s"></span>
 <div class="wrap">
-  <a class="back" href="../">&larr; Family HQ</a>
-  <h1>Family goals</h1>
-  <p class="sub">How far along each area is. This page shows counts only &mdash; the goals themselves stay in the sheet.</p>
+  <header class="hero">
+    <span class="orb" aria-hidden="true"></span>
+    <a class="back" href="../">&larr; Family HQ</a>
+    <h1>Family goals</h1>
+    <p class="sub">Every goal, by area. Chart the year and tick them off as you go.</p>
+    <div class="waves" aria-hidden="true">
+      <svg viewBox="0 0 1200 58" preserveAspectRatio="none"><path class="w2" d="M0 30c75-18 150-18 225 0s150 18 225 0 150-18 225 0 150 18 225 0 150-18 225 0v28H0z"/></svg>
+      <svg viewBox="0 0 1200 58" preserveAspectRatio="none"><path class="w1" d="M0 38c60-14 120-14 180 0s120 14 180 0 120-14 180 0 120 14 180 0 120-14 180 0 120 14 180 0v20H0z"/></svg>
+    </div>
+  </header>
 
   <div class="boards" id="boards"></div>
   <div class="years" id="years"></div>
 
   <div class="card">
-    <div class="tot"><b id="tot">&mdash;</b><span id="totsay">Loading&hellip;</span></div>
-    <div class="meter" id="totmeter" role="img" aria-label="Loading"><i style="width:0"></i></div>
+    <div class="tot"><b id="tot">&mdash;</b><span id="totsay">Casting off&hellip;</span></div>
+    <div class="meter voyage" id="totmeter" role="img" aria-label="Loading"><i style="width:0"></i><svg class="sail" style="left:0"><use href="#i-boat"/></svg></div>
     <div id="areas"></div>
   </div>
 
-  <a class="sheet" id="sheet" href="#" target="_blank" rel="noopener">Open the sheet</a>
   <p class="note" id="note"></p>
 </div>
 <script src="../config.js"></script>
@@ -117,11 +225,10 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const C = (window.HQ_CONFIG || {});
   const API = String(C.api || '');
-  const SHEET = String(C.goalsSheet || '');
   let GOALS = [], board = '', year = null, failed = false;
 
   let WORDED = [], busy = new Set(), saying = '';
-  let editing = false, openEdit = null, openAdd = null, confirmDel = null, saving = false;
+  let editing = false, openEdit = null, openAdd = null, confirmDel = null, saving = false, justTicked = null;
 
   // Only numbers, an area label and -- for a board the script says may show them -- the goals themselves are
   // kept. Anything else in the reply is dropped here rather than reaching the page.
@@ -135,6 +242,15 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
                     items: Array.isArray(g.items) ? g.items.filter((x) => x && typeof x.goal === 'string')
                       .map((x) => ({goal: String(x.goal).slice(0, 160), done: x.done === true})) : null}));
   };
+
+  // A badge per area, picked from its name so it stays the same every visit; the colour comes from the area's
+  // place in the list instead, so two cards sitting next to each other are never the same colour.
+  const HUES = ['#0C7CA6', '#E8512C', '#1FA17A', '#7A5CC4', '#D98A1F', '#C2367E', '#2A8FB8', '#3E7F32'];
+  const BADGES = ['i-anchor', 'i-compass', 'i-wheel', 'i-light', 'i-shell', 'i-fish', 'i-star', 'i-buoy'];
+  const seed = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  const svgUse = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    u.setAttribute('href', '#' + id); s.append(u); return s; };
 
   const boards = () => [...new Set(GOALS.map((g) => g.board))];
   const years = (b) => [...new Set(GOALS.filter((g) => g.board === b).map((g) => g.year))].sort((a, c) => c - a);
@@ -173,7 +289,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
       note = 'Could not reach the sheet. That tick was not saved.';
       it.done = !want; g.done = Math.max(0, Math.min(g.done + (want ? -1 : 1), g.total));
     }
-    busy.delete(key); saying = note; paint();
+    busy.delete(key); saying = note; justTicked = want && !note ? key : null; paint(); justTicked = null;
   }
 
   // Add, reword or remove a goal. No guessing here: the reply is the whole state, so the page always ends up
@@ -290,11 +406,14 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
 
     $('#tot').textContent = total ? done + ' / ' + total : '—';
     $('#totsay').textContent = failed && !GOALS.length ? 'Could not read the sheet just now.'
-      : !total ? 'Nothing set down yet.'
-      : done === total ? 'every one of them done' : 'goals done so far in ' + year;
+      : !total ? 'Nothing charted yet.'
+      : done === total ? 'all hands \u2014 every one of them done' : 'goals logged for ' + year;
     $('#totsay').classList.toggle('err', failed && !GOALS.length);
     const m = $('#totmeter');
-    m.firstElementChild.style.width = (total ? 100 * done / total : 0).toFixed(1) + '%';
+    const pct = total ? 100 * done / total : 0;
+    m.firstElementChild.style.width = pct.toFixed(1) + '%';
+    const boat = m.querySelector('.sail');
+    if (boat) boat.style.left = Math.max(5, Math.min(pct, 96)).toFixed(1) + '%';
     m.setAttribute('aria-label', total ? board + ' ' + year + ': ' + done + ' of ' + total + ' goals done' : 'No goals yet');
 
     const box = $('#areas'); box.replaceChildren();
@@ -303,8 +422,13 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
         ? 'The sheet could not be reached. Try again in a moment.'
         : 'Add goals to the sheet and the areas will appear here.'));
     }
-    list.slice().sort((a, b2) => a.area.localeCompare(b2.area)).forEach((g) => {
+    list.slice().sort((a, b2) => a.area.localeCompare(b2.area)).forEach((g, gi) => {
       const r = el('div', 'row');
+      const n = seed(g.area);
+      r.style.setProperty('--hue', HUES[gi % HUES.length]);
+      const badge = el('div', 'badge');
+      badge.append(svgUse(BADGES[(n >>> 3) % BADGES.length]));
+      r.append(badge);
       if (g.done === g.total) r.classList.add('done');
       if (behind && g.area === behind.area && list.length > 1) r.classList.add('behind');
       const t = el('div', 't');
@@ -330,6 +454,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
           else if (editing) b.addEventListener('click', () => { openEdit = key; openAdd = confirmDel = null; saying = ''; paint(); });
           else b.addEventListener('click', () => tick(g, i));
           if (busy.has(key)) li.classList.add('busy');
+          if (justTicked === key) li.classList.add('pop');
           li.append(b); ul.append(li);
         });
         if (editing && can) {
@@ -355,8 +480,6 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
       box.append(foot);
     }
 
-    const sheet = $('#sheet');
-    if (SHEET) { sheet.href = SHEET; sheet.hidden = false; } else { sheet.hidden = true; }
     const showsWords = list.some((g) => g.items && g.items.length);
     $('#note').textContent = saying ? saying : showsWords && editing
       ? 'Tap a goal to reword or remove it. Tap Done editing to go back to ticking.'
@@ -366,7 +489,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
     $('#note').classList.toggle('err', !!saying);
     const sub = document.querySelector('.sub');
     if (sub) sub.textContent = showsWords
-      ? (editing ? 'Every goal, by area. Add, reword or remove them.' : 'Every goal, by area. Tap one to tick it off.')
+      ? (editing ? 'Every goal, by area. Add, reword or remove them.' : 'Every goal, by area. Chart the year and tick them off as you go.')
       : 'How far along each area is. This board shows counts only.';
     let warn = document.querySelector('#public-warn');
     if (showsWords && !warn) { warn = el('div', 'warn'); warn.id = 'public-warn';
