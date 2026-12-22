@@ -57,10 +57,16 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
 .sheet{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:999px;background:var(--accent);color:#fff;
        text-decoration:none;font-weight:600;font-size:.9rem;min-height:42px}
 .gitems{list-style:none;margin:8px 0 2px;padding:0}
-.gitems li{display:flex;gap:9px;align-items:baseline;padding:4px 0;font-size:.92rem}
-.gitems .tick{flex:0 0 auto;width:1em;color:var(--muted);font-weight:600}
+.gitems li{display:block}
+.gitems button{display:flex;gap:10px;align-items:baseline;width:100%;min-height:40px;padding:8px 6px;
+      margin:0;border:0;background:none;text-align:left;font:inherit;font-size:.92rem;color:inherit;
+      border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gitems button:active{background:var(--track)}
+.gitems button:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.gitems .tick{flex:0 0 auto;width:1.1em;color:var(--muted);font-weight:600}
 .gitems li.yes .tick{color:var(--green)}
-.gitems li.yes span:last-child{color:var(--muted);text-decoration:line-through}
+.gitems li.yes .gtext{color:var(--muted);text-decoration:line-through}
+.gitems li.busy button{opacity:.5}
 .warn{margin:16px 0 0;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--coral);
       border-radius:10px;color:var(--muted);font-size:.84rem;background:var(--card)}
 .empty{color:var(--muted);padding:8px 0}
@@ -96,28 +102,59 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
   const SHEET = String(C.goalsSheet || '');
   let GOALS = [], board = '', year = null, failed = false;
 
+  let WORDED = [], busy = new Set(), saying = '';
+
+  // Only numbers, an area label and -- for a board the script says may show them -- the goals themselves are
+  // kept. Anything else in the reply is dropped here rather than reaching the page.
+  const adopt = (j) => {
+    if (!j || !j.ok || !Array.isArray(j.goals)) throw new Error('bad');
+    WORDED = Array.isArray(j.worded) ? j.worded.map((b) => String(b).slice(0, 20)) : [];
+    GOALS = j.goals.filter((g) => g && typeof g.board === 'string' && typeof g.area === 'string' &&
+        Number.isFinite(Number(g.year)) && Number.isInteger(g.done) && Number.isInteger(g.total) && g.total > 0)
+      .map((g) => ({board: String(g.board).slice(0, 20), year: Number(g.year),
+                    area: String(g.area).slice(0, 40), done: Math.max(0, Math.min(g.done, g.total)), total: g.total,
+                    items: Array.isArray(g.items) ? g.items.filter((x) => x && typeof x.goal === 'string')
+                      .map((x) => ({goal: String(x.goal).slice(0, 160), done: x.done === true})) : null}));
+  };
+
   const boards = () => [...new Set(GOALS.map((g) => g.board))];
   const years = (b) => [...new Set(GOALS.filter((g) => g.board === b).map((g) => g.year))].sort((a, c) => c - a);
   const rows = (b, y) => GOALS.filter((g) => g.board === b && g.year === y);
 
-  // Only numbers and an area label are ever accepted from the service. If a future change to the script put a goal's
-  // words in the reply, they would be dropped right here rather than reaching the page.
   async function load() {
     if (!/^https:\/\/script\.google\.com\//.test(API)) { failed = true; return paint(); }
     try {
-      const j = await fetch(API + '?goals=1&words=1&t=' + Date.now(), {cache: 'no-store'}).then((r) => r.json());
-      if (!j || !j.ok || !Array.isArray(j.goals)) throw new Error('bad');
-      GOALS = j.goals.filter((g) => g && typeof g.board === 'string' && typeof g.area === 'string' &&
-          Number.isFinite(Number(g.year)) && Number.isInteger(g.done) && Number.isInteger(g.total) && g.total > 0)
-        .map((g) => ({board: String(g.board).slice(0, 20), year: Number(g.year),
-                      area: String(g.area).slice(0, 40), done: Math.max(0, Math.min(g.done, g.total)), total: g.total,
-                      items: Array.isArray(g.items) ? g.items.filter((x) => x && typeof x.goal === 'string')
-                        .map((x) => ({goal: String(x.goal).slice(0, 160), done: x.done === true})) : null}));
+      adopt(await fetch(API + '?goals=1&words=1&t=' + Date.now(), {cache: 'no-store'}).then((r) => r.json()));
+      failed = false;
     } catch (e) { failed = true; }
     const want = new URLSearchParams(location.search).get('board');
     board = boards().includes(want) ? want : boards()[0] || '';
     year = years(board)[0] ?? null;
     paint();
+  }
+
+  // Tick one goal off. The page shows the change at once, then the sheet has the last word: the reply is the
+  // whole state, so if the sheet disagrees -- someone else ticked it, or the wording moved -- the page corrects
+  // itself rather than sitting on a tick that never landed.
+  async function tick(g, i) {
+    const key = g.board + '|' + g.year + '|' + g.area + '|' + i;
+    if (busy.has(key) || !WORDED.includes(g.board)) return;
+    const it = g.items[i], want = !it.done;
+    busy.add(key); saying = '';
+    it.done = want; g.done = Math.max(0, Math.min(g.done + (want ? 1 : -1), g.total));
+    paint();
+    let note = '';
+    try {
+      const j = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+        body: JSON.stringify({action: 'goal', board: g.board, year: String(g.year), area: g.area, i: i,
+                              goal: it.goal, done: want})}).then((r) => r.json());
+      if (j && j.ok) adopt(j);
+      else { note = j && j.error === 'moved' ? 'That goal has changed in the sheet. Reloading.' : 'Could not save that tick.'; await load(); }
+    } catch (e) {
+      note = 'Could not reach the sheet. That tick was not saved.';
+      it.done = !want; g.done = Math.max(0, Math.min(g.done + (want ? -1 : 1), g.total));
+    }
+    busy.delete(key); saying = note; paint();
   }
 
   function paint() {
@@ -126,7 +163,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
       const btn = el('button', null, b);
       btn.type = 'button';
       btn.setAttribute('aria-pressed', b === board ? 'true' : 'false');
-      btn.addEventListener('click', () => { board = b; year = years(b)[0] ?? null; paint(); });
+      btn.addEventListener('click', () => { board = b; year = years(b)[0] ?? null; saying = ''; paint(); });
       bb.append(btn);
     });
     const yb = $('#years'); yb.replaceChildren();
@@ -134,7 +171,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
       const btn = el('button', null, String(y));
       btn.type = 'button';
       btn.setAttribute('aria-pressed', y === year ? 'true' : 'false');
-      btn.addEventListener('click', () => { year = y; paint(); });
+      btn.addEventListener('click', () => { year = y; saying = ''; paint(); });
       yb.append(btn);
     });
 
@@ -172,8 +209,17 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
       r.append(t, bar);
       if (g.items && g.items.length) {
         const ul = el('ul', 'gitems');
-        g.items.forEach((x) => { const li = el('li'); if (x.done) li.classList.add('yes');
-          li.append(el('span', 'tick', x.done ? '\u2713' : '\u25cb'), el('span', null, x.goal)); ul.append(li); });
+        const can = WORDED.includes(g.board);
+        g.items.forEach((x, i) => {
+          const li = el('li'); if (x.done) li.classList.add('yes');
+          const b = el('button');
+          b.type = 'button';
+          b.setAttribute('aria-pressed', x.done ? 'true' : 'false');
+          b.append(el('span', 'tick', x.done ? '\u2713' : '\u25cb'), el('span', 'gtext', x.goal));
+          if (can) { b.addEventListener('click', () => tick(g, i)); } else { b.disabled = true; }
+          if (busy.has(g.board + '|' + g.year + '|' + g.area + '|' + i)) li.classList.add('busy');
+          li.append(b); ul.append(li);
+        });
         r.append(ul);
       }
       box.append(r);
@@ -182,12 +228,13 @@ h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:0;color:var(
     const sheet = $('#sheet');
     if (SHEET) { sheet.href = SHEET; sheet.hidden = false; } else { sheet.hidden = true; }
     const showsWords = list.some((g) => g.items && g.items.length);
-    $('#note').textContent = showsWords
-      ? 'Tick a goal off in the sheet; this page only reads.'
+    $('#note').textContent = saying ? saying : showsWords
+      ? 'Tap a goal to tick it off. It saves straight to the sheet.'
       : 'This board shows counts only \u2014 its goals stay in the sheet, which only we can open.';
+    $('#note').classList.toggle('err', !!saying);
     const sub = document.querySelector('.sub');
     if (sub) sub.textContent = showsWords
-      ? 'Every goal, by area. Ticking happens in the sheet.'
+      ? 'Every goal, by area. Tap one to tick it off.'
       : 'How far along each area is. This board shows counts only.';
     let warn = document.querySelector('#public-warn');
     if (showsWords && !warn) { warn = el('div', 'warn'); warn.id = 'public-warn';
