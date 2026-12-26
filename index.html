@@ -68,6 +68,17 @@ symbol .d{stroke-width:2.1}
 .door .tx{min-width:0}
 
 .foot{font-size:.8rem;color:var(--muted);margin:22px 2px 0}
+.past{margin:30px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+.past h2{font:400 .72rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+         margin:0 0 12px;opacity:.75}
+.past .door{opacity:.62;font-weight:400;background:none;box-shadow:none;background-image:none;
+            border:1px dashed var(--line);border-top:1px dashed var(--line);padding-bottom:16px}
+.past .door .ttl{font-weight:400;color:var(--muted)}
+.past .door .txt,.past .door .cnt{color:var(--muted)}
+.past .door .num{font-weight:400;color:var(--muted)}
+.past .door .stamp{filter:grayscale(1);opacity:.7}
+.past .door .meter i{background:var(--leaf);opacity:.5}
+.past .door:active{transform:none}
 @media (max-width:520px){ h1{font-size:2rem} }
 
 /* ---------- the header: a postcard from the beach ---------- */
@@ -200,6 +211,11 @@ h1 span{color:var(--coral)}
   <div class="orn" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#s-flower"/></svg></div>
 
   <nav class="cards" id="doors" aria-label="Family pages"></nav>
+
+  <section class="past" id="past" hidden>
+    <h2>Finished</h2>
+    <nav class="cards" id="done-doors" aria-label="Finished pages"></nav>
+  </section>
 
   <p class="foot">This page only shows things: nothing can be changed here, and anyone who has its address can see it. <span id="hq-version"></span></p>
 </div>
@@ -395,7 +411,9 @@ h1 span{color:var(--coral)}
   const tiles = [], tallies = [], goalTiles = [];
   let doorsDay = '';
   function renderDoors() {
-    const box = $('#doors'); box.replaceChildren(); tiles.length = 0; tallies.length = 0; goalTiles.length = 0; doorsDay = nyToday();
+    const box = $('#doors'), past = $('#done-doors');
+    box.replaceChildren(); past.replaceChildren();
+    tiles.length = 0; tallies.length = 0; goalTiles.length = 0; doorsDay = nyToday();
     cards().forEach((c) => {
       const a = el('a', 'door'); a.href = c.url;
       const tx = el('div', 'tx'); tx.append(el('div', 'ttl', c.title || ''), el('div', 'txt', c.text || ''));
@@ -417,9 +435,10 @@ h1 span{color:var(--coral)}
         t.meter.setAttribute('role', 'img'); t.meter.append(t.fill);
         a.classList.add('list', 'tally'); a.append(t.num, t.meter, cnt); tallies.push(t);
       }
-      box.append(a);
+      (c.archive === true ? past : box).append(a);
     });
     box.hidden = !box.children.length;
+    $('#past').hidden = !past.children.length;
     paintBars(); paintTally(); paintGoals();
   }
 
