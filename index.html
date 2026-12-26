@@ -69,8 +69,14 @@ symbol .d{stroke-width:2.1}
 
 .foot{font-size:.8rem;color:var(--muted);margin:22px 2px 0}
 .past{margin:30px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
-.past h2{font:400 .72rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
-         margin:0 0 12px;opacity:.75}
+.past>summary{font:400 .72rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+      opacity:.8;list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:7px 2px;min-height:36px}
+.past>summary::-webkit-details-marker{display:none}
+.past>summary::after{content:"";width:7px;height:7px;flex:0 0 auto;
+      border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+.past[open]>summary::after{transform:rotate(-135deg)}
+.past>summary .n{font-variant-numeric:tabular-nums;letter-spacing:0}
+.past .cards{margin-top:12px}
 .past .door{opacity:.62;font-weight:400;background:none;box-shadow:none;background-image:none;
             border:1px dashed var(--line);border-top:1px dashed var(--line);padding-bottom:16px}
 .past .door .ttl{font-weight:400;color:var(--muted)}
@@ -212,15 +218,15 @@ h1 span{color:var(--coral)}
 
   <nav class="cards" id="doors" aria-label="Family pages"></nav>
 
-  <section class="past" id="past" hidden>
-    <h2>Finished</h2>
+  <details class="past" id="past" hidden>
+    <summary>Finished <span class="n" id="past-n"></span></summary>
     <nav class="cards" id="done-doors" aria-label="Finished pages"></nav>
-  </section>
+  </details>
 
   <p class="foot">This page only shows things: nothing can be changed here, and anyone who has its address can see it. <span id="hq-version"></span></p>
 </div>
 
-<script src="config.js"></script>
+<script src="config.js?v=2026.12.26.2"></script>
 <script>
 (() => {
   const C = window.HQ_CONFIG || {};
@@ -439,6 +445,7 @@ h1 span{color:var(--coral)}
     });
     box.hidden = !box.children.length;
     $('#past').hidden = !past.children.length;
+    $('#past-n').textContent = past.children.length ? '(' + past.children.length + ')' : '';
     paintBars(); paintTally(); paintGoals();
   }
 
@@ -494,15 +501,35 @@ h1 span{color:var(--coral)}
     });
   }
 
+  // ---------- always the newest copy ----------
+  // A phone, above all one that opened this from its Home Screen, can hold on to an old page for a long time.
+  // So the page asks what is published and, if that is a different build from the one running, loads it again
+  // under a web address the cache has not seen. No notice to dismiss: Calvin always wants the current one.
+  const BUILD = (() => { const s = document.querySelector('script[src*="config.js"]');
+    try { return s ? new URL(s.src, location.href).searchParams.get('v') || '' : ''; } catch (e) { return ''; } })();
+  let looked = false;
+  async function freshen() {
+    if (!BUILD || looked) return;
+    looked = true;
+    try {
+      const t = await fetch('index.html?t=' + Date.now(), {cache: 'no-store'}).then((r) => (r.ok ? r.text() : ''));
+      const m = t.match(/config\.js\?v=([\w.-]+)/);
+      if (!m || m[1] === BUILD) return;
+      // already came back for this one and still got the old page: leave it rather than loop
+      if (new URLSearchParams(location.search).get('v') === m[1]) return;
+      location.replace(location.pathname + '?v=' + encodeURIComponent(m[1]));
+    } catch (e) { /* offline, or the page could not be read: keep showing what we have */ }
+  }
+
   // ---------- wiring ----------
-  function refresh() { if (document.visibilityState === 'visible') { setDate(new Date()); if (nyToday() !== doorsDay) renderDoors(); else paintTally(); pull(); scoreLists(); readGoals(); } }
+  function refresh() { if (document.visibilityState === 'visible') { looked = false; freshen(); setDate(new Date()); if (nyToday() !== doorsDay) renderDoors(); else paintTally(); pull(); scoreLists(); readGoals(); } }
   document.addEventListener('visibilitychange', refresh);
   setInterval(refresh, 60000);
 
   // ---------- start ----------
   setDate(new Date());
   if (C.version) $('#hq-version').textContent = 'Version ' + C.version + '.';
-  renderDoors(); pull(); scoreLists(); readGoals();
+  renderDoors(); pull(); scoreLists(); readGoals(); freshen();
 })();
 </script>
 </body>
