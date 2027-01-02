@@ -1,9 +1,8 @@
 # Family HQ
 
-Our family's home page: a launch pad with a quick snapshot. Under the header it goes straight to a tile for the meal planner, the nanny tracker, Family To Do, Tay To Do and Thermo To Do. Each to-do tile shows how much of today is done, and the list that needs the most attention is marked. Each of those pages has a "Family HQ" button that comes back here.
+Our family's home page: a launch pad with a quick snapshot. Under the header it goes straight to a tile for the nanny tracker, the family goals, Family To Do, Tay To Do and Thermo To Do. Each to-do tile shows how much of today is done, and the list that needs the most attention is marked. Each of those pages has a "Family HQ" button that comes back here.
 
 - Live page: https://calvinproulx-ai.github.io/family-hq/
-- Meal planning: https://calvinproulx-ai.github.io/family-meals/
 - Nanny tracker: https://calvinproulx-ai.github.io/lily-teddy-planner/
 - Family To Do: https://calvinproulx-ai.github.io/family-to-do/
 - Tay To Do: https://calvinproulx-ai.github.io/tay-to-do/
